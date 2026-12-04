@@ -12,7 +12,7 @@ import { ErrorsPage } from '../../ErrorsPage';
 import { EventsPage } from '../../EventsPage';
 import { SubscriptionsPage } from '../../SubscriptionsPage';
 
-const systemSections: SectionId[] = ['subscriptions', 'errors', 'events'];
+const systemSections: SectionId[] = ['subscriptions', 'users', 'errors', 'events'];
 
 export function MainLayout() {
   const { role, useCases } = useAuth();
@@ -32,7 +32,6 @@ export function MainLayout() {
   const subscriptionId = activeSubscription?.id ?? '';
   const canAccessSystemSections = isAdmin && !!gasSubscription && subscriptionId === gasSubscription.id;
   const sections: SectionId[] = ['dashboard'];
-  if (isAdmin && activeSubscription) sections.push('users');
   if (canAccessSystemSections) sections.push(...systemSections);
   const section = sections.includes(activeSection) ? activeSection : 'dashboard';
 
@@ -89,9 +88,7 @@ export function MainLayout() {
             <DashboardPage activeSubscription={activeSubscription} />
           )}
           {section === 'subscriptions' && <SubscriptionsPage subscriptionList={subscriptionList} />}
-          {section === 'users' && (
-            <UsersPage activeSubscription={canAccessSystemSections ? undefined : activeSubscription} subscriptionList={subscriptionList} />
-          )}
+          {section === 'users' && <UsersPage subscriptionList={subscriptionList} />}
           {section === 'errors' && <ErrorsPage />}
           {section === 'events' && <EventsPage />}
           {!loading && !error && !activeSubscription && (

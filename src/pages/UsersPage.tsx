@@ -3,24 +3,15 @@ import { Loader2, AlertCircle, KeyRound, Plus, Trash2 } from 'lucide-react';
 import { useManagedUsers } from './hooks/useManagedUsers';
 import { SubscriptionList } from './hooks/useSubscriptions';
 import { ManagedUser } from '../modules/users/domain/ManagedUser';
-import { Subscription } from '../modules/subscriptions/domain/Subscription';
 import { isValidEmail } from '../modules/users/domain/Email';
 import { useUsersContext } from '../modules/users/UsersContext';
 import { Modal, DetailRow } from './components/modals/Modal';
 import { Dropdown } from './components/forms/Dropdown';
 import { PageLayout } from './components/layout/PageLayout';
 
-interface UsersPageProps {
-  activeSubscription?: Subscription;
-  subscriptionList: SubscriptionList;
-}
-
-export function UsersPage({ activeSubscription, subscriptionList }: UsersPageProps) {
-  const { managedUsers: allUsers, loading, error, reload } = useManagedUsers();
+export function UsersPage({ subscriptionList }: { subscriptionList: SubscriptionList }) {
+  const { managedUsers, loading, error, reload } = useManagedUsers();
   const { subscriptions, loading: subscriptionsLoading, error: subscriptionsError } = subscriptionList;
-  const managedUsers = activeSubscription
-    ? allUsers.filter((user) => user.subscriptionIds.includes(activeSubscription.id))
-    : allUsers;
   const { useCases } = useUsersContext();
   const [selectedUser, setSelectedUser] = useState<ManagedUser | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -52,7 +43,7 @@ export function UsersPage({ activeSubscription, subscriptionList }: UsersPagePro
         email: email.trim(),
         role,
         isSystem,
-        subscriptionIds: activeSubscription ? [activeSubscription.id] : Array.from(selectedSubscriptionIds),
+        subscriptionIds: Array.from(selectedSubscriptionIds),
       });
       await reload();
       setShowCreateForm(false);
@@ -166,7 +157,7 @@ export function UsersPage({ activeSubscription, subscriptionList }: UsersPagePro
                     onChange={setRole}
                   />
                 </label>
-                {!activeSubscription && <button
+                <button
                   type="button"
                   role="switch"
                   aria-checked={isSystem}
@@ -177,7 +168,7 @@ export function UsersPage({ activeSubscription, subscriptionList }: UsersPagePro
                     <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${isSystem ? 'translate-x-6' : 'translate-x-1'}`} />
                   </span>
                   System user: {isSystem ? 'true' : 'false'}
-                </button>}
+                </button>
                 <button
                   type="button"
                   disabled={!name.trim() || !emailIsValid}
@@ -191,17 +182,13 @@ export function UsersPage({ activeSubscription, subscriptionList }: UsersPagePro
 
             {step === 2 && (
               <>
-                {activeSubscription ? (
-                  <DetailRow label="Subscription">{activeSubscription.name}</DetailRow>
-                ) : (
-                  <p className="text-sm text-slate-400">Select the subscriptions this user can use.</p>
-                )}
+                <p className="text-sm text-slate-400">Select the subscriptions this user can use.</p>
                 {subscriptionsLoading && <Loader2 className="mx-auto h-5 w-5 animate-spin text-red-600" />}
                 {!subscriptionsLoading && subscriptionsError && <p className="text-sm text-red-400">{subscriptionsError}</p>}
                 {!subscriptionsLoading && !subscriptionsError && subscriptions.length === 0 && (
                   <p className="text-sm text-slate-500">No subscriptions available.</p>
                 )}
-                {!activeSubscription && !subscriptionsLoading && !subscriptionsError && subscriptions.length > 0 && (
+                {!subscriptionsLoading && !subscriptionsError && subscriptions.length > 0 && (
                   <div className="max-h-56 space-y-2 overflow-y-auto">
                     {subscriptions.map((subscription) => {
                       const selected = selectedSubscriptionIds.has(subscription.id);
@@ -267,7 +254,7 @@ export function UsersPage({ activeSubscription, subscriptionList }: UsersPagePro
               <th className="font-medium py-2 pr-4">Name</th>
               <th className="font-medium py-2 pr-4">Email</th>
               <th className="font-medium py-2">Role</th>
-              {!activeSubscription && <th className="font-medium py-2 text-right">Actions</th>}
+              <th className="font-medium py-2 text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -284,7 +271,7 @@ export function UsersPage({ activeSubscription, subscriptionList }: UsersPagePro
                     {formatRole(managedUser.role)}
                   </span>
                 </td>
-                {!activeSubscription && <td className="py-2.5 text-right">
+                <td className="py-2.5 text-right">
                   <button
                     type="button"
                     disabled={managedUser.role === 'system_administrator'}
@@ -310,7 +297,7 @@ export function UsersPage({ activeSubscription, subscriptionList }: UsersPagePro
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>}
-                </td>}
+                </td>
               </tr>
             ))}
           </tbody>
