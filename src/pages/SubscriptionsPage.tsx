@@ -121,6 +121,10 @@ export function SubscriptionsPage() {
       {subscriptionToDelete && !subscriptionToDelete.isSystem && (
         <Modal title="Delete subscription" onClose={() => setSubscriptionToDelete(null)}>
           <div className="space-y-4">
+            <p className="flex items-start gap-2 rounded-lg border border-red-800/60 bg-red-950/40 px-3 py-2 text-sm font-medium text-red-300">
+              <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              This is a destructive action.
+            </p>
             <p className="text-sm text-slate-300">Are you sure you want to delete <span className="font-medium text-slate-100">{subscriptionToDelete.name}</span>?</p>
             {deleteError && <p className="text-sm text-red-400">{deleteError}</p>}
             <div className="flex justify-end gap-3">
