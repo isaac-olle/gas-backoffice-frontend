@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useId, useState } from 'react';
 import { Loader2, AlertCircle, KeyRound, Plus, Trash2 } from 'lucide-react';
 import { useManagedUsers } from './hooks/useManagedUsers';
 import { SubscriptionList } from './hooks/useSubscriptions';
@@ -13,6 +13,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
   const { managedUsers, loading, error, reload } = useManagedUsers();
   const { subscriptions, loading: subscriptionsLoading, error: subscriptionsError } = subscriptionList;
   const { useCases } = useUsersContext();
+  const roleLabelId = useId();
   const [selectedUser, setSelectedUser] = useState<ManagedUser | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [name, setName] = useState('');
@@ -149,14 +150,15 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                     <span className="mt-1 block text-xs text-red-400">Enter a valid email.</span>
                   )}
                 </label>
-                <label className="text-sm text-slate-400">
-                  Role
+                <div className="text-sm text-slate-400">
+                  <span id={roleLabelId}>Role</span>
                   <Dropdown
                     value={role}
                     options={[{ value: 'subscription_user', label: 'subscription_user' }]}
                     onChange={setRole}
+                    labelledBy={roleLabelId}
                   />
-                </label>
+                </div>
                 <button
                   type="button"
                   role="switch"

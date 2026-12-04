@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useAuth } from '../../../modules/auth/AuthContext';
 import { isAdminRole } from '../../../modules/auth/domain/User';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import { useSubscriptions } from '../../hooks/useSubscriptions';
+import { Dropdown } from '../forms/Dropdown';
 import { Sidebar, SectionId } from './Sidebar';
 import { Topbar } from './Topbar';
 import { DashboardPage } from '../../DashboardPage';
@@ -19,6 +19,7 @@ export function MainLayout() {
   const { profile } = useUserProfile();
   const subscriptionList = useSubscriptions();
   const { subscriptions, loading, error, reload } = subscriptionList;
+  const subscriptionLabelId = useId();
   const [activeSection, setActiveSection] = useState<SectionId>('dashboard');
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState<string | null>(null);
   const isAdmin = isAdminRole(role);
@@ -56,25 +57,17 @@ export function MainLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar profile={profile} role={role} onSignOut={handleSignOut}>
-          <label className="flex min-w-0 items-center gap-2 text-sm text-slate-400">
-            <span>Subscription</span>
-            <span className="relative w-56 min-w-0">
-              <select
-                value={subscriptionId}
-                onChange={(event) => switchSubscription(event.target.value)}
-                disabled={!activeSubscription}
-                className="h-10 w-full appearance-none truncate rounded-lg border border-slate-700 bg-slate-950 pl-4 pr-11 text-sm font-medium text-slate-200 enabled:hover:border-slate-500 focus-visible:border-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:opacity-60"
-              >
-                {!activeSubscription && (
-                  <option value="" disabled>{loading ? 'Loading subscriptions…' : error ? 'Subscriptions unavailable' : 'No subscriptions'}</option>
-                )}
-                {subscriptions.map((subscription) => (
-                  <option key={subscription.id} value={subscription.id}>{subscription.name}</option>
-                ))}
-              </select>
-              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            </span>
-          </label>
+          <div className="flex min-w-0 items-center gap-2 text-sm text-slate-400">
+            <span id={subscriptionLabelId}>Subscription</span>
+            <Dropdown
+              value={subscriptionId}
+              options={subscriptions.map((subscription) => ({ value: subscription.id, label: subscription.name }))}
+              onChange={switchSubscription}
+              placeholder={loading ? 'Loading subscriptions…' : error ? 'Subscriptions unavailable' : 'No subscriptions'}
+              labelledBy={subscriptionLabelId}
+              className="w-56"
+            />
+          </div>
         </Topbar>
 
         <main key={subscriptionId} className="flex-1 overflow-y-auto p-6">
