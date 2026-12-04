@@ -33,7 +33,7 @@ function App() {
     return <LoginPage />;
   }
 
-  return <MainLayout />;
+  return <MainLayout key={user.id} />;
 }
 
 export default App;

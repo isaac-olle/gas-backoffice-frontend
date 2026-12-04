@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSubscriptionsContext } from '../../modules/subscriptions/SubscriptionsContext';
 import { Subscription } from '../../modules/subscriptions/domain/Subscription';
 
-export function useSubscriptions() {
+export interface SubscriptionList {
+  subscriptions: Subscription[];
+  loading: boolean;
+  error: string | null;
+  reload: () => Promise<void>;
+}
+
+export function useSubscriptions(): SubscriptionList {
   const { listSubscriptions } = useSubscriptionsContext();
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);

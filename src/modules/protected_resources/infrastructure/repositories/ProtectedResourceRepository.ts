@@ -10,6 +10,7 @@ import { httpClient } from '../../../../shared/infrastructure/http/httpClient';
 interface ProtectedResourceDto {
   id: string;
   name: string;
+  subscription_id: string;
   url?: string | null;
   author_id: string;
   author_role: string;
@@ -23,6 +24,7 @@ function toProtectedResource(dto: ProtectedResourceDto): ProtectedResource {
   return {
     id: dto.id,
     name: dto.name,
+    subscriptionId: dto.subscription_id,
     url: dto.url || null,
     status: dto.enabled ? 'active' : 'inactive',
     authorId: dto.author_id,

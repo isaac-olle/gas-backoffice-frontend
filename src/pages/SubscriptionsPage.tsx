@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { AlertCircle, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Subscription } from '../modules/subscriptions/domain/Subscription';
-import { useSubscriptions } from './hooks/useSubscriptions';
+import { SubscriptionList } from './hooks/useSubscriptions';
 import { DetailRow, Modal } from './components/modals/Modal';
 import { useSubscriptionsContext } from '../modules/subscriptions/SubscriptionsContext';
 import { PageLayout } from './components/layout/PageLayout';
 
-export function SubscriptionsPage() {
-  const { subscriptions, loading, error, reload } = useSubscriptions();
+export function SubscriptionsPage({ subscriptionList }: { subscriptionList: SubscriptionList }) {
+  const { subscriptions, loading, error, reload } = subscriptionList;
   const { createSubscription, deleteSubscription } = useSubscriptionsContext();
   const [selectedSubscription, setSelectedSubscription] = useState<Subscription | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -69,13 +69,6 @@ export function SubscriptionsPage() {
       {loading && (
         <div className="flex items-center justify-center py-10">
           <Loader2 className="w-6 h-6 text-red-600 animate-spin" />
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="flex items-center gap-2 text-sm text-red-400 py-6">
-          <AlertCircle className="w-4 h-4" />
-          {error}
         </div>
       )}
 

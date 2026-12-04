@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { ReactNode, useState, useRef, useEffect } from 'react';
 import { LogOut } from 'lucide-react';
 import { UserProfile } from '../../../modules/user_profile/domain/UserProfile';
 import { UserRole } from '../../../modules/auth/domain/User';
@@ -7,9 +7,10 @@ interface TopbarProps {
   profile: UserProfile | null;
   role: UserRole | null;
   onSignOut: () => void;
+  children: ReactNode;
 }
 
-export function Topbar({ profile, role, onSignOut }: TopbarProps) {
+export function Topbar({ profile, role, onSignOut, children }: TopbarProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -33,7 +34,7 @@ export function Topbar({ profile, role, onSignOut }: TopbarProps) {
     : '?';
 
   return (
-    <header className="h-16 shrink-0 border-b border-slate-800 flex items-center justify-start px-8">
+    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-slate-800 px-4 sm:px-8">
       <div className="relative" ref={containerRef}>
         <button
           type="button"
@@ -74,6 +75,7 @@ export function Topbar({ profile, role, onSignOut }: TopbarProps) {
           </div>
         )}
       </div>
+      {children}
     </header>
   );
 }

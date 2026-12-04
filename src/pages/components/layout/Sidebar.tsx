@@ -1,6 +1,5 @@
 import { LayoutDashboard, Users as UsersIcon, AlertTriangle, Activity, CreditCard, LucideIcon } from 'lucide-react';
 import { GasStationIcon } from '../icons/GasStationIcon';
-import { isAdminRole, UserRole } from '../../../modules/auth/domain/User';
 
 export type SectionId = 'dashboard' | 'subscriptions' | 'users' | 'errors' | 'events';
 
@@ -8,25 +7,24 @@ interface NavItem {
   id: SectionId;
   label: string;
   icon: LucideIcon;
-  adminOnly?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Clients & PRs', icon: LayoutDashboard },
-  { id: 'subscriptions', label: 'Subscriptions', icon: CreditCard, adminOnly: true },
-  { id: 'users', label: 'Users', icon: UsersIcon, adminOnly: true },
-  { id: 'errors', label: 'Errors', icon: AlertTriangle, adminOnly: true },
-  { id: 'events', label: 'Events', icon: Activity, adminOnly: true },
+  { id: 'subscriptions', label: 'Subscriptions', icon: CreditCard },
+  { id: 'users', label: 'Users', icon: UsersIcon },
+  { id: 'errors', label: 'Errors', icon: AlertTriangle },
+  { id: 'events', label: 'Events', icon: Activity },
 ];
 
 interface SidebarProps {
-  role: UserRole | null;
+  sections: SectionId[];
   activeSection: SectionId;
   onNavigate: (section: SectionId) => void;
 }
 
-export function Sidebar({ role, activeSection, onNavigate }: SidebarProps) {
-  const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdminRole(role));
+export function Sidebar({ sections, activeSection, onNavigate }: SidebarProps) {
+  const items = NAV_ITEMS.filter((item) => sections.includes(item.id));
 
   return (
     <aside className="w-64 shrink-0 bg-slate-950/30 border-r border-slate-800 flex flex-col">

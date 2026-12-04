@@ -1,33 +1,45 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Boxes, ShieldCheck, Loader2, AlertCircle, Plus } from 'lucide-react';
 import { useClients } from './hooks/useClients';
 import { useProtectedResources } from './hooks/useProtectedResources';
 import { useScopeNames } from './hooks/useScopeNames';
 import { useAuthorNames } from './hooks/useAuthorNames';
-import { useSubscriptions } from './hooks/useSubscriptions';
 import { useClientsContext } from '../modules/clients/ClientsContext';
 import { useProtectedResourcesContext } from '../modules/protected_resources/ProtectedResourcesContext';
 import { Client } from '../modules/clients/domain/Client';
 import { ProtectedResource } from '../modules/protected_resources/domain/ProtectedResource';
+import { Subscription } from '../modules/subscriptions/domain/Subscription';
 import { Modal, DetailRow } from './components/modals/Modal';
 import { Dropdown } from './components/forms/Dropdown';
 import { ProtectedResourceUrlForm } from './components/forms/ProtectedResourceUrlForm';
 import { PageLayout } from './components/layout/PageLayout';
 
-export function DashboardPage() {
-  const { clients, loading: clientsLoading, error: clientsError, reload: clientReload } = useClients();
+interface DashboardPageProps {
+  activeSubscription?: Subscription;
+  subscriptions: Subscription[];
+}
+
+export function DashboardPage({ activeSubscription, subscriptions }: DashboardPageProps) {
+  const { clients: allClients, loading: clientsLoading, error: clientsError, reload: clientReload } = useClients();
   const {
-    protectedResources,
+    protectedResources: allProtectedResources,
     loading: resourcesLoading,
     error: resourcesError,
     reload: resourceReload,
   } = useProtectedResources();
+  const subscriptionId = activeSubscription?.id;
+  const clients = subscriptionId ? allClients.filter((client) => client.subscriptionId === subscriptionId) : allClients;
+  const protectedResources = useMemo(
+    () => subscriptionId
+      ? allProtectedResources.filter((resource) => resource.subscriptionId === subscriptionId)
+      : allProtectedResources,
+    [allProtectedResources, subscriptionId],
+  );
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientTab, setClientTab] = useState<'information' | 'scopes'>('information');
   const [selectedResource, setSelectedResource] = useState<ProtectedResource | null>(null);
   const { names: scopeNames, resolve: resolveScopeNames } = useScopeNames();
   const { names: authorNames, resolve: resolveAuthorNames } = useAuthorNames();
-  const { subscriptions } = useSubscriptions();
   const { useCases: clientUseCases } = useClientsContext();
   const { useCases: resourceUseCases } = useProtectedResourcesContext();
   const [creationMode, setCreationMode] = useState<'client' | 'resource' | null>(null);
@@ -35,7 +47,8 @@ export function DashboardPage() {
   const [selectedAllowedScopeIds, setSelectedAllowedScopeIds] = useState<Set<string>>(new Set());
   const [creationName, setCreationName] = useState('');
   const [creationResourceUrl, setCreationResourceUrl] = useState('');
-  const [creationSubscriptionId, setCreationSubscriptionId] = useState('');
+  const [targetSubscriptionId, setTargetSubscriptionId] = useState('');
+  const creationSubscriptionId = subscriptionId ?? targetSubscriptionId;
   const [redirectUris, setRedirectUris] = useState('http://localhost:3000/oidc/callback/google');
   const [isPublic, setIsPublic] = useState(false);
   const [useClientSecret, setUseClientSecret] = useState(true);
@@ -56,7 +69,7 @@ export function DashboardPage() {
     setSelectedAllowedScopeIds(new Set());
     setCreationName('');
     setCreationResourceUrl('');
-    setCreationSubscriptionId(subscriptions[0]?.id ?? '');
+    setTargetSubscriptionId(subscriptionId ?? subscriptions[0]?.id ?? '');
     setRedirectUris('http://localhost:3000/oidc/callback/google');
     setIsPublic(false);
     setUseClientSecret(true);
@@ -302,11 +315,13 @@ export function DashboardPage() {
           <form onSubmit={handleCreate} className="grid gap-4">
             {(creationMode === 'resource' || creationStep === 1) && <label className="text-sm text-slate-400">
               Subscription <span className="text-xs text-slate-500">(Required)</span>
-              {subscriptions.length > 0 ? (
+              {activeSubscription ? (
+                <span className="mt-1 block text-slate-200">{activeSubscription.name}</span>
+              ) : subscriptions.length > 0 ? (
                 <Dropdown
                   value={creationSubscriptionId}
                   options={subscriptions.map((subscription) => ({ value: subscription.id, label: subscription.name }))}
-                  onChange={setCreationSubscriptionId}
+                  onChange={setTargetSubscriptionId}
                 />
               ) : (
                 <p className="mt-1 text-xs text-red-400">No subscriptions available.</p>
