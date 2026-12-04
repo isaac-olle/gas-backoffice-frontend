@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useAuth } from '../../../modules/auth/AuthContext';
 import { isAdminRole } from '../../../modules/auth/domain/User';
 import { useUserProfile } from '../../hooks/useUserProfile';
@@ -11,7 +12,7 @@ import { ErrorsPage } from '../../ErrorsPage';
 import { EventsPage } from '../../EventsPage';
 import { SubscriptionsPage } from '../../SubscriptionsPage';
 
-const globalSections: SectionId[] = ['subscriptions', 'errors', 'events'];
+const systemSections: SectionId[] = ['subscriptions', 'errors', 'events'];
 
 export function MainLayout() {
   const { role, useCases } = useAuth();
@@ -21,22 +22,23 @@ export function MainLayout() {
   const [activeSection, setActiveSection] = useState<SectionId>('dashboard');
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState<string | null>(null);
   const isAdmin = isAdminRole(role);
-  const globalSelected = isAdmin && selectedSubscriptionId === '';
-  const activeSubscription = globalSelected ? undefined : (
-    subscriptions.find((subscription) => subscription.id === selectedSubscriptionId)
-    ?? subscriptions.find((subscription) => !subscription.isSystem)
-    ?? subscriptions[0]
+  const gasSubscription = subscriptions.find(
+    (subscription) => subscription.isSystem && subscription.name.trim().toLowerCase() === 'gas',
   );
-  const globalView = isAdmin && (globalSelected || (!loading && !error && !activeSubscription));
+  const activeSubscription = subscriptions.find((subscription) => subscription.id === selectedSubscriptionId)
+    ?? (isAdmin ? gasSubscription : undefined)
+    ?? subscriptions.find((subscription) => !subscription.isSystem)
+    ?? subscriptions[0];
   const subscriptionId = activeSubscription?.id ?? '';
+  const canAccessSystemSections = isAdmin && !!gasSubscription && subscriptionId === gasSubscription.id;
   const sections: SectionId[] = ['dashboard'];
-  if (isAdmin) sections.push('users');
-  if (globalView) sections.push(...globalSections);
+  if (isAdmin && activeSubscription) sections.push('users');
+  if (canAccessSystemSections) sections.push(...systemSections);
   const section = sections.includes(activeSection) ? activeSection : 'dashboard';
 
   const switchSubscription = (id: string) => {
     setSelectedSubscriptionId(id);
-    if (id && globalSections.includes(section)) {
+    if (id !== gasSubscription?.id && systemSections.includes(section)) {
       setActiveSection('dashboard');
     }
   };
@@ -57,20 +59,22 @@ export function MainLayout() {
         <Topbar profile={profile} role={role} onSignOut={handleSignOut}>
           <label className="flex min-w-0 items-center gap-2 text-sm text-slate-400">
             <span>Subscription</span>
-            <select
-              value={globalView ? '' : activeSubscription?.id ?? 'unavailable'}
-              onChange={(event) => switchSubscription(event.target.value)}
-              disabled={!isAdmin && subscriptions.length === 0}
-              className="min-w-0 max-w-64 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-red-500 disabled:opacity-60"
-            >
-              {isAdmin && <option value="">Global administration</option>}
-              {!activeSubscription && !globalView && (
-                <option value="unavailable" disabled>{loading ? 'Loading subscriptions…' : error ? 'Subscriptions unavailable' : 'No subscriptions'}</option>
-              )}
-              {subscriptions.map((subscription) => (
-                <option key={subscription.id} value={subscription.id}>{subscription.name}</option>
-              ))}
-            </select>
+            <span className="relative w-56 min-w-0">
+              <select
+                value={subscriptionId}
+                onChange={(event) => switchSubscription(event.target.value)}
+                disabled={!activeSubscription}
+                className="h-10 w-full appearance-none truncate rounded-lg border border-slate-700 bg-slate-950 pl-4 pr-11 text-sm font-medium text-slate-200 enabled:hover:border-slate-500 focus-visible:border-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:opacity-60"
+              >
+                {!activeSubscription && (
+                  <option value="" disabled>{loading ? 'Loading subscriptions…' : error ? 'Subscriptions unavailable' : 'No subscriptions'}</option>
+                )}
+                {subscriptions.map((subscription) => (
+                  <option key={subscription.id} value={subscription.id}>{subscription.name}</option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            </span>
           </label>
         </Topbar>
 
@@ -81,16 +85,16 @@ export function MainLayout() {
               <button type="button" onClick={() => void reload()} className="rounded border border-slate-700 px-2 py-1 text-slate-200 hover:bg-slate-800">Retry</button>
             </div>
           )}
-          {section === 'dashboard' && (activeSubscription || globalView) && (
-            <DashboardPage activeSubscription={activeSubscription} subscriptions={subscriptions} />
+          {section === 'dashboard' && activeSubscription && (
+            <DashboardPage activeSubscription={activeSubscription} />
           )}
-          {section === 'subscriptions' && globalView && <SubscriptionsPage subscriptionList={subscriptionList} />}
-          {section === 'users' && isAdmin && (activeSubscription || globalView) && (
-            <UsersPage activeSubscription={activeSubscription} subscriptionList={subscriptionList} />
+          {section === 'subscriptions' && <SubscriptionsPage subscriptionList={subscriptionList} />}
+          {section === 'users' && (
+            <UsersPage activeSubscription={canAccessSystemSections ? undefined : activeSubscription} subscriptionList={subscriptionList} />
           )}
-          {section === 'errors' && globalView && <ErrorsPage />}
-          {section === 'events' && globalView && <EventsPage />}
-          {!loading && !error && !activeSubscription && !globalView && (
+          {section === 'errors' && <ErrorsPage />}
+          {section === 'events' && <EventsPage />}
+          {!loading && !error && !activeSubscription && (
             <p className="text-sm text-slate-400">No subscriptions available.</p>
           )}
         </main>

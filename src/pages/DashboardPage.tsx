@@ -10,16 +10,10 @@ import { Client } from '../modules/clients/domain/Client';
 import { ProtectedResource } from '../modules/protected_resources/domain/ProtectedResource';
 import { Subscription } from '../modules/subscriptions/domain/Subscription';
 import { Modal, DetailRow } from './components/modals/Modal';
-import { Dropdown } from './components/forms/Dropdown';
 import { ProtectedResourceUrlForm } from './components/forms/ProtectedResourceUrlForm';
 import { PageLayout } from './components/layout/PageLayout';
 
-interface DashboardPageProps {
-  activeSubscription?: Subscription;
-  subscriptions: Subscription[];
-}
-
-export function DashboardPage({ activeSubscription, subscriptions }: DashboardPageProps) {
+export function DashboardPage({ activeSubscription }: { activeSubscription: Subscription }) {
   const { clients: allClients, loading: clientsLoading, error: clientsError, reload: clientReload } = useClients();
   const {
     protectedResources: allProtectedResources,
@@ -27,12 +21,10 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
     error: resourcesError,
     reload: resourceReload,
   } = useProtectedResources();
-  const subscriptionId = activeSubscription?.id;
-  const clients = subscriptionId ? allClients.filter((client) => client.subscriptionId === subscriptionId) : allClients;
+  const subscriptionId = activeSubscription.id;
+  const clients = allClients.filter((client) => client.subscriptionId === subscriptionId);
   const protectedResources = useMemo(
-    () => subscriptionId
-      ? allProtectedResources.filter((resource) => resource.subscriptionId === subscriptionId)
-      : allProtectedResources,
+    () => allProtectedResources.filter((resource) => resource.subscriptionId === subscriptionId),
     [allProtectedResources, subscriptionId],
   );
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -47,8 +39,6 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
   const [selectedAllowedScopeIds, setSelectedAllowedScopeIds] = useState<Set<string>>(new Set());
   const [creationName, setCreationName] = useState('');
   const [creationResourceUrl, setCreationResourceUrl] = useState('');
-  const [targetSubscriptionId, setTargetSubscriptionId] = useState('');
-  const creationSubscriptionId = subscriptionId ?? targetSubscriptionId;
   const [redirectUris, setRedirectUris] = useState('http://localhost:3000/oidc/callback/google');
   const [isPublic, setIsPublic] = useState(false);
   const [useClientSecret, setUseClientSecret] = useState(true);
@@ -59,9 +49,6 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
   const [key, setKey] = useState('');
   const [creating, setCreating] = useState(false);
   const [creationError, setCreationError] = useState<string | null>(null);
-  const subscriptionNames = new Map(
-    subscriptions.map((subscription) => [subscription.id, subscription.name]),
-  );
 
   const openCreation = (mode: 'client' | 'resource') => {
     setCreationMode(mode);
@@ -69,7 +56,6 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
     setSelectedAllowedScopeIds(new Set());
     setCreationName('');
     setCreationResourceUrl('');
-    setTargetSubscriptionId(subscriptionId ?? subscriptions[0]?.id ?? '');
     setRedirectUris('http://localhost:3000/oidc/callback/google');
     setIsPublic(false);
     setUseClientSecret(true);
@@ -83,7 +69,7 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!creationMode || !creationName.trim() || !creationSubscriptionId) return;
+    if (!creationMode || !creationName.trim()) return;
     if (creationMode === 'client' && creationStep < 3) {
       if (creationStep === 2 && (!useClientSecret && !useAssertionKey)) {
         setCreationError('Select at least one authentication method.');
@@ -102,14 +88,14 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
       if (creationMode === 'resource') {
         await resourceUseCases.createProtectedResource({
           id: crypto.randomUUID(),
-          subscriptionId: creationSubscriptionId,
+          subscriptionId,
           name: creationName.trim(),
           url: creationResourceUrl.trim() || null,
         });
       } else {
         await clientUseCases.createClient({
           id: crypto.randomUUID(),
-          subscriptionId: creationSubscriptionId,
+          subscriptionId,
           name: creationName.trim(),
           allowedGrantTypes: ['authorization_code'],
           redirectUris: redirectUris.split('\n').map((uri) => uri.trim()).filter(Boolean),
@@ -232,7 +218,7 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
           <DetailRow label="ID">{selectedClient.id}</DetailRow>
           <DetailRow label="Status">{selectedClient.status}</DetailRow>
           <DetailRow label="Subscription">
-            {subscriptionNames.get(selectedClient.subscriptionId) ?? selectedClient.subscriptionId}
+            {activeSubscription.name}
           </DetailRow>
           <DetailRow label="Author">{authorNames[selectedClient.authorId] ?? selectedClient.authorId}</DetailRow>
           <DetailRow label="Author role">{selectedClient.authorRole}</DetailRow>
@@ -313,20 +299,7 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
             </div>
           )}
           <form onSubmit={handleCreate} className="grid gap-4">
-            {(creationMode === 'resource' || creationStep === 1) && <label className="text-sm text-slate-400">
-              Subscription <span className="text-xs text-slate-500">(Required)</span>
-              {activeSubscription ? (
-                <span className="mt-1 block text-slate-200">{activeSubscription.name}</span>
-              ) : subscriptions.length > 0 ? (
-                <Dropdown
-                  value={creationSubscriptionId}
-                  options={subscriptions.map((subscription) => ({ value: subscription.id, label: subscription.name }))}
-                  onChange={setTargetSubscriptionId}
-                />
-              ) : (
-                <p className="mt-1 text-xs text-red-400">No subscriptions available.</p>
-              )}
-            </label>}
+            {(creationMode === 'resource' || creationStep === 1) && <DetailRow label="Subscription">{activeSubscription.name}</DetailRow>}
             {(creationMode === 'resource' || creationStep === 1) && <label className="text-sm text-slate-400">
               Name <span className="text-xs text-slate-500">(Required)</span>
               <input required value={creationName} onChange={(event) => setCreationName(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 outline-none focus:border-red-500" />
@@ -411,7 +384,7 @@ export function DashboardPage({ activeSubscription, subscriptions }: DashboardPa
             {creationError && <p className="text-sm text-red-400">{creationError}</p>}
             <div className="flex gap-3">
               {creationMode === 'client' && creationStep > 1 && <button type="button" onClick={() => setCreationStep((step) => step - 1)} className="w-full rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">Back</button>}
-              <button type="submit" disabled={creating || !creationName.trim() || !creationSubscriptionId || subscriptions.length === 0 || (creationMode === 'client' && creationStep === 2 && (!useClientSecret && !useAssertionKey || (useClientSecret && (!secretId.trim() || !secret)) || (useAssertionKey && (!keyId.trim() || !key))))} className="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={creating || !creationName.trim() || (creationMode === 'client' && creationStep === 2 && (!useClientSecret && !useAssertionKey || (useClientSecret && (!secretId.trim() || !secret)) || (useAssertionKey && (!keyId.trim() || !key))))} className="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50">
                 {creating ? 'Creating…' : creationMode === 'client' && creationStep < 3 ? 'Next' : creationMode === 'client' ? 'Create client' : 'Create resource'}
               </button>
             </div>
