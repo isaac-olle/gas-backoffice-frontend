@@ -106,21 +106,21 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
         <button
           type="button"
           onClick={() => setShowCreateForm(true)}
-          className="flex items-center gap-2 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-500"
+          className="button-primary"
         >
           <Plus className="h-4 w-4" />
           New user
         </button>
     }>
-    <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
+    <section className="data-panel">
 
       {showCreateForm && (
         <Modal title="New user" onClose={() => setShowCreateForm(false)}>
           <div className="mb-5 flex items-center gap-2 text-xs">
-            <span className={`rounded-full px-3 py-1 ${step === 1 ? 'bg-red-600 text-white' : 'bg-slate-800 text-slate-400'}`}>
+            <span className={`rounded-full px-3 py-1 ${step === 1 ? 'bg-slate-100 font-medium text-slate-950' : 'bg-slate-800 text-slate-400'}`}>
               1. User details
             </span>
-            <span className={`rounded-full px-3 py-1 ${step === 2 ? 'bg-red-600 text-white' : 'bg-slate-800 text-slate-400'}`}>
+            <span className={`rounded-full px-3 py-1 ${step === 2 ? 'bg-slate-100 font-medium text-slate-950' : 'bg-slate-800 text-slate-400'}`}>
               2. Subscriptions
             </span>
           </div>
@@ -134,7 +134,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                     required
                     value={name}
                     onChange={(event) => setName(event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 outline-none focus:border-red-500"
+                    className="form-field mt-1 w-full"
                   />
                 </label>
                 <label className="text-sm text-slate-400">
@@ -144,7 +144,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                     type="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 outline-none focus:border-red-500"
+                    className="form-field mt-1 w-full"
                   />
                   {email.length > 0 && !emailIsValid && (
                     <span className="mt-1 block text-xs text-red-400">Enter a valid email.</span>
@@ -166,7 +166,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                   onClick={() => setIsSystem((value) => !value)}
                   className="flex items-center gap-3 text-sm text-slate-400"
                 >
-                  <span className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${isSystem ? 'bg-red-600' : 'bg-slate-700'}`}>
+                  <span className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${isSystem ? 'bg-slate-500' : 'bg-slate-700'}`}>
                     <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ${isSystem ? 'translate-x-6' : 'translate-x-1'}`} />
                   </span>
                   System user: {isSystem ? 'true' : 'false'}
@@ -175,7 +175,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                   type="button"
                   disabled={!name.trim() || !emailIsValid}
                   onClick={() => setStep(2)}
-                  className="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="button-primary w-full"
                 >
                   Next
                 </button>
@@ -198,16 +198,17 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                         <button
                           key={subscription.id}
                           type="button"
+                          aria-pressed={selected}
                           onClick={() => setSelectedSubscriptionIds((current) => {
                             const next = new Set(current);
                             if (selected) next.delete(subscription.id);
                             else next.add(subscription.id);
                             return next;
                           })}
-                          className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${selected ? 'border-red-600 bg-red-600/10 text-slate-200' : 'border-slate-700 text-slate-400 hover:bg-slate-800'}`}
+                          className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${selected ? 'border-slate-500 bg-slate-800 text-slate-100' : 'border-slate-700 text-slate-400 hover:bg-slate-800'}`}
                         >
                           <span>{subscription.name}</span>
-                          <span className={`h-4 w-4 rounded border ${selected ? 'border-red-500 bg-red-600' : 'border-slate-600'}`} />
+                          <span className={`h-4 w-4 rounded border ${selected ? 'border-slate-300 bg-slate-300' : 'border-slate-600'}`} />
                         </button>
                       );
                     })}
@@ -215,13 +216,13 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                 )}
                 {createError && <p className="text-sm text-red-400">{createError}</p>}
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(1)} className="w-full rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">
+                  <button type="button" onClick={() => setStep(1)} className="button-secondary w-full">
                     Back
                   </button>
                   <button
                     type="submit"
                     disabled={creating || subscriptionsLoading}
-                    className="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="button-primary w-full"
                   >
                     {creating ? 'Creating…' : 'Create user'}
                   </button>
@@ -233,30 +234,32 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
       )}
 
       {loading && (
-        <div className="flex items-center justify-center py-10">
-          <Loader2 className="w-6 h-6 text-red-600 animate-spin" />
+        <div role="status" className="flex items-center justify-center py-10">
+          <Loader2 aria-hidden="true" className="h-5 w-5 text-slate-400 motion-safe:animate-spin" />
+          <span className="sr-only">Loading users…</span>
         </div>
       )}
 
       {!loading && error && (
-        <div className="flex items-center gap-2 text-sm text-red-400 py-6">
+        <div role="alert" className="flex items-center gap-2 px-5 py-6 text-sm text-red-400">
           <AlertCircle className="w-4 h-4" />
           {error}
         </div>
       )}
 
       {!loading && !error && managedUsers.length === 0 && (
-        <p className="py-6 text-center text-sm text-slate-500">No users found.</p>
+        <p className="px-5 py-10 text-center text-sm text-slate-400">No users found.</p>
       )}
 
       {!loading && !error && managedUsers.length > 0 && (
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl">
+        <table className="data-table">
           <thead>
-            <tr className="text-left text-slate-500 border-b border-slate-800">
-              <th className="font-medium py-2 pr-4">Name</th>
-              <th className="font-medium py-2 pr-4">Email</th>
-              <th className="font-medium py-2">Role</th>
-              <th className="font-medium py-2 text-right">Actions</th>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col" className="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -264,16 +267,20 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
               <tr
                 key={managedUser.id}
                 onClick={() => setSelectedUser(managedUser)}
-                className="border-b border-slate-800/60 last:border-0 cursor-pointer hover:bg-slate-800/40"
               >
-                <td className="py-2.5 pr-4 text-slate-200">{managedUser.name}</td>
-                <td className="py-2.5 pr-4 text-slate-400">{managedUser.email}</td>
-                <td className="py-2.5">
-                  <span className="text-xs text-red-500 font-medium capitalize">
+                <td>
+                  <button type="button" className="rounded-sm text-left font-medium text-slate-100" onClick={(event) => {
+                    event.stopPropagation();
+                    setSelectedUser(managedUser);
+                  }}>{managedUser.name}</button>
+                </td>
+                <td className="text-slate-400">{managedUser.email}</td>
+                <td>
+                  <span className="inline-block rounded-md bg-slate-800 px-2 py-1 text-xs font-medium capitalize text-slate-300">
                     {formatRole(managedUser.role)}
                   </span>
                 </td>
-                <td className="py-2.5 text-right">
+                <td className="whitespace-nowrap text-right">
                   <button
                     type="button"
                     disabled={managedUser.role === 'system_administrator'}
@@ -283,7 +290,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                       setPermissionError(null);
                       setUserForPermission(managedUser);
                     }}
-                    className="mr-1 inline-flex rounded-md p-1.5 text-slate-500 hover:bg-red-950/40 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30"
+                    className="mr-1 inline-flex rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <KeyRound className="h-4 w-4" />
                   </button>
@@ -304,14 +311,15 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       {selectedUser && (
         <Modal title={selectedUser.name} onClose={() => setSelectedUser(null)}>
-          <DetailRow label="ID">{selectedUser.id}</DetailRow>
+          <DetailRow label="ID"><code className="text-xs">{selectedUser.id}</code></DetailRow>
           <DetailRow label="Email">{selectedUser.email}</DetailRow>
           <DetailRow label="Role">{formatRole(selectedUser.role)}</DetailRow>
-          <DetailRow label="Author ID">{selectedUser.authorId}</DetailRow>
+          <DetailRow label="Author ID"><code className="text-xs">{selectedUser.authorId}</code></DetailRow>
           <DetailRow label="Author role">{selectedUser.authorRole}</DetailRow>
           <DetailRow label="System">{selectedUser.isSystem ? 'Yes' : 'No'}</DetailRow>
           <DetailRow label="Version">{selectedUser.version}</DetailRow>
@@ -330,7 +338,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
               <button
                 type="button"
                 onClick={() => setUserToDelete(null)}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+                className="button-secondary"
               >
                 Cancel
               </button>
@@ -338,7 +346,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                 type="button"
                 onClick={() => void confirmDelete()}
                 disabled={deletingUserId === userToDelete.id}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="button-danger"
               >
                 {deletingUserId === userToDelete.id ? 'Deleting…' : 'Delete'}
               </button>
@@ -373,7 +381,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
                           type="button"
                           disabled={addingPermissionId === subscription.id}
                           onClick={() => void addPermission(subscription.id)}
-                          className="shrink-0 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-50"
+                          className="button-primary shrink-0"
                         >
                           {addingPermissionId === subscription.id ? 'Adding…' : 'Add'}
                         </button>
@@ -385,7 +393,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
             )}
             {permissionError && <p className="text-sm text-red-400">{permissionError}</p>}
             <div className="flex justify-end">
-              <button type="button" onClick={() => setUserForPermission(null)} className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">Close</button>
+              <button type="button" onClick={() => setUserForPermission(null)} className="button-secondary">Close</button>
             </div>
           </div>
         </Modal>

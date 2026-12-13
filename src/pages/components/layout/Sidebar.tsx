@@ -10,7 +10,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Clients & PRs', icon: LayoutDashboard },
+  { id: 'dashboard', label: 'Clients & Resources', icon: LayoutDashboard },
   { id: 'subscriptions', label: 'Subscriptions', icon: CreditCard },
   { id: 'users', label: 'Users', icon: UsersIcon },
   { id: 'errors', label: 'Errors', icon: AlertTriangle },
@@ -27,17 +27,17 @@ export function Sidebar({ sections, activeSection, onNavigate }: SidebarProps) {
   const items = NAV_ITEMS.filter((item) => sections.includes(item.id));
 
   return (
-    <aside className="w-64 shrink-0 bg-slate-950/30 border-r border-slate-800 flex flex-col">
-      <div className="h-16 shrink-0 flex items-center gap-3 px-6 border-b border-slate-800">
-        <div className="bg-gradient-to-br from-red-600 to-red-700 p-2 rounded-lg shadow-lg">
-          <GasStationIcon className="w-6 h-6 text-slate-200" />
+    <aside className="flex shrink-0 flex-col border-b border-slate-800 bg-slate-900 lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:border-b-0 lg:border-r">
+      <div className="flex h-14 shrink-0 items-center gap-3 px-4 lg:h-16 lg:px-5">
+        <div className="rounded-lg bg-red-500/10 p-2 text-red-400">
+          <GasStationIcon className="h-5 w-5" />
         </div>
-        <span className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-600">
+        <span className="text-lg font-semibold tracking-tight text-slate-100">
           GAS
         </span>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav aria-label="Main navigation" className="flex flex-wrap gap-1 px-3 pb-3 pt-1 lg:flex-col lg:flex-nowrap lg:overflow-y-auto lg:pt-4">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = item.id === activeSection;
@@ -45,14 +45,15 @@ export function Sidebar({ sections, activeSection, onNavigate }: SidebarProps) {
             <button
               key={item.id}
               type="button"
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onNavigate(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition duration-150 ${
+              className={`relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:w-full ${
                 isActive
-                  ? 'bg-red-600/10 text-red-500 border border-red-600/30'
+                  ? 'bg-slate-800 text-slate-100 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-red-500'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
               }`}
             >
-              <Icon className="w-5 h-5" />
+              <Icon aria-hidden="true" className="h-4 w-4" />
               {item.label}
             </button>
           );

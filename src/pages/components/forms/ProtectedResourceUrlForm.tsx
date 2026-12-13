@@ -30,12 +30,12 @@ export function ProtectedResourceUrlForm({ initialUrl, onSave }: ProtectedResour
         URL <span className="text-xs text-slate-500">(Optional)</span>
         <input type="url" value={url} disabled={saving} onChange={(event) => setUrl(event.target.value)}
           placeholder="https://api.example.com" pattern="https?://[^#]+"
-          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 outline-none focus:border-red-500 disabled:opacity-50" />
+          className="form-field mt-1 w-full font-mono" />
       </label>
       <p className="text-xs text-slate-500">HTTP or HTTPS URL without a fragment. Leave empty to remove the URL.</p>
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
       <button type="submit" disabled={saving || url.trim() === (initialUrl ?? '')}
-        className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50">
+        className="button-primary">
         {saving ? 'Saving…' : 'Save URL'}
       </button>
     </form>

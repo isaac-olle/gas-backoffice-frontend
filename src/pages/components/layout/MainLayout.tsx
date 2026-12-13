@@ -52,12 +52,12 @@ export function MainLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 bg-[radial-gradient(ellipse_26rem_18rem_at_top_left,theme(colors.red.900),theme(colors.slate.900)_100%)] flex">
+    <div className="flex min-h-screen flex-col bg-slate-950 lg:flex-row">
       <Sidebar sections={sections} activeSection={section} onNavigate={setActiveSection} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar profile={profile} role={role} onSignOut={handleSignOut}>
-          <div className="flex min-w-0 items-center gap-2 text-sm text-slate-400">
+          <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-400 sm:gap-3 sm:text-sm">
             <span id={subscriptionLabelId}>Subscription</span>
             <Dropdown
               value={subscriptionId}
@@ -65,16 +65,16 @@ export function MainLayout() {
               onChange={switchSubscription}
               placeholder={loading ? 'Loading subscriptions…' : error ? 'Subscriptions unavailable' : 'No subscriptions'}
               labelledBy={subscriptionLabelId}
-              className="w-56"
+              className="w-56 max-w-full"
             />
           </div>
         </Topbar>
 
-        <main key={subscriptionId} className="flex-1 overflow-y-auto p-6">
+        <main key={subscriptionId} className="flex-1 px-4 py-6 sm:px-8 sm:py-8">
           {error && (
             <div className="mb-4 flex items-center gap-3 text-sm text-red-400" role="alert">
               <span>{error}</span>
-              <button type="button" onClick={() => void reload()} className="rounded border border-slate-700 px-2 py-1 text-slate-200 hover:bg-slate-800">Retry</button>
+              <button type="button" onClick={() => void reload()} className="button-secondary">Retry</button>
             </div>
           )}
           {section === 'dashboard' && activeSubscription && (

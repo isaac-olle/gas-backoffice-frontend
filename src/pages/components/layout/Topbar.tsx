@@ -34,17 +34,20 @@ export function Topbar({ profile, role, onSignOut, children }: TopbarProps) {
     : '?';
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-slate-800 px-4 sm:px-8">
-      <div className="relative" ref={containerRef}>
+    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 px-4 sm:px-8">
+      {children}
+      <div className="relative shrink-0" ref={containerRef}>
         <button
           type="button"
+          aria-label="Account"
+          aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="w-10 h-10 rounded-full bg-red-900 flex items-center justify-center text-red-100 font-semibold text-sm shadow-lg hover:shadow-xl transition"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800"
         >
           {profile?.avatarUrl ? (
             <img
               src={profile.avatarUrl}
-              alt={profile.displayName}
+              alt=""
               className="h-full w-full rounded-full object-cover"
             />
           ) : (
@@ -53,21 +56,21 @@ export function Topbar({ profile, role, onSignOut, children }: TopbarProps) {
         </button>
 
         {open && (
-          <div className="absolute left-0 mt-2 w-56 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl p-4 z-10">
+          <div className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-slate-700 bg-slate-900 p-4 shadow-xl shadow-black/30">
             <p className="text-sm font-medium text-slate-200 truncate">
               {profile?.displayName ?? 'Usuari'}
             </p>
             <p className="text-xs text-slate-400 truncate mt-0.5">{profile?.email}</p>
             {role && (
               <p className="text-xs text-slate-500 capitalize mt-1">
-                Role: <span className="text-red-500 font-medium">{formatRole(role)}</span>
+                Role: <span className="font-medium text-slate-300">{formatRole(role)}</span>
               </p>
             )}
 
             <button
               type="button"
               onClick={onSignOut}
-              className="w-full mt-4 flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-950 text-slate-200 text-sm font-medium py-2 px-3 rounded-lg transition duration-150 border border-slate-700"
+              className="button-secondary mt-4 w-full"
             >
               <LogOut className="w-4 h-4" />
               Sign Out
@@ -75,7 +78,6 @@ export function Topbar({ profile, role, onSignOut, children }: TopbarProps) {
           </div>
         )}
       </div>
-      {children}
     </header>
   );
 }

@@ -94,7 +94,7 @@ export function Dropdown<T extends string>({
             setOpen(true);
           }
         }}
-        className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border bg-slate-900 px-4 py-2 text-left text-sm font-medium text-slate-200 shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:opacity-60 ${expanded ? 'border-red-500/60' : 'border-slate-700 enabled:hover:border-slate-500 enabled:hover:bg-slate-800'}`}
+        className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border bg-slate-900 px-3 py-2 text-left text-sm font-medium text-slate-100 transition-colors disabled:opacity-60 ${expanded ? 'border-slate-500' : 'border-slate-700 enabled:hover:border-slate-600 enabled:hover:bg-slate-800'}`}
       >
         <span id={valueId} className="truncate">{options[selectedIndex]?.label ?? placeholder ?? value}</span>
         <ChevronDown
@@ -122,10 +122,10 @@ export function Dropdown<T extends string>({
                 onChange(option.value);
                 closeAndFocusTrigger();
               }}
-              className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-red-400 ${index === selectedIndex ? 'bg-red-500/10 font-medium text-red-200' : 'text-slate-300 hover:bg-slate-800 hover:text-slate-100'}`}
+              className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors focus-visible:-outline-offset-2 ${index === selectedIndex ? 'bg-slate-800 font-medium text-slate-100' : 'text-slate-300 hover:bg-slate-800 hover:text-slate-100'}`}
             >
               <span className="min-w-0 break-words">{option.label}</span>
-              {index === selectedIndex && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-red-400" />}
+              {index === selectedIndex && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-200" />}
             </button>
           ))}
         </div>

@@ -13,23 +13,22 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-gradient-to-b from-slate-800 to-slate-900 rounded-2xl shadow-2xl border border-slate-700 p-8">
-          <div className="flex flex-col items-center mb-8">
-            <div className="bg-gradient-to-br from-red-600 to-red-700 p-4 rounded-xl shadow-lg mb-4">
-              <GasStationIcon className="w-12 h-12 text-slate-200" />
+    <main className="grid min-h-screen place-items-center bg-slate-950 bg-[radial-gradient(ellipse_32rem_24rem_at_50%_20%,rgb(127_29_29_/_0.24),transparent)] px-4 py-10">
+        <div className="data-panel w-full max-w-sm p-6 shadow-2xl shadow-black/35 sm:p-8">
+          <div className="mb-8 flex flex-col items-center text-center">
+            <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-red-400">
+              <GasStationIcon className="h-8 w-8" />
             </div>
-            <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-600">
+            <h1 className="text-4xl font-semibold tracking-tight text-slate-100">
               GAS
             </h1>
-            <p className="text-slate-400 text-sm mt-1">General Authorization Server</p>
+            <p className="mt-2 text-sm text-slate-400">General Authorization Server</p>
           </div>
 
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-800 font-semibold py-3 px-4 rounded-lg transition duration-200 shadow-lg hover:shadow-xl"
+            className="button-primary min-h-11 w-full"
           >
             <GoogleIcon className="w-5 h-5" />
             Login with Google
@@ -38,20 +37,14 @@ export function LoginPage() {
           <button
             type="button"
             onClick={handleMicrosoftLogin}
-            className="mt-3 w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-slate-800 font-semibold py-3 px-4 rounded-lg transition duration-200 shadow-lg hover:shadow-xl"
+            className="button-primary mt-3 min-h-11 w-full"
           >
             <MicrosoftIcon className="w-5 h-5 shrink-0" />
             Login with Microsoft Entra ID
           </button>
 
-          <div className="mt-8 pt-6 border-t border-slate-700">
-            <p className="text-center text-sm text-slate-500">
-              Secure access to protected resources
-            </p>
-          </div>
         </div>
-      </div>
-    </div>
+    </main>
   );
 }
 
@@ -68,7 +61,7 @@ function MicrosoftIcon({ className }: { className?: string }) {
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+    <svg className={className} viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path
         fill="#EA4335"
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"

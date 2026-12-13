@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import 'geist/css/sans.css';
 import './index.css';
 import { AuthProvider } from './modules/auth/AuthContext';
 import { AuthRepository } from './modules/auth/infrastructure/repositories/AuthRepository';

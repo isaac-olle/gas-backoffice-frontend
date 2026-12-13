@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useId } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -20,21 +20,25 @@ export function Modal({
   contentClassName = '',
   size = 'default',
 }: ModalProps) {
+  const titleId = useId();
+
   return (
     <div
-      className="fixed inset-0 bg-slate-950/70 flex items-center justify-center p-4 z-50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
       onClick={onClose}
     >
       <div
-        className={`bg-slate-900 border border-slate-800 rounded-xl shadow-2xl w-full ${size === 'wide' ? 'max-w-3xl max-h-[calc(100dvh-2rem)]' : 'max-w-lg max-h-[80vh]'} overflow-y-auto ${className}`}
+        role="dialog"
+        aria-labelledby={titleId}
+        className={`max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 shadow-2xl shadow-black/50 ${size === 'wide' ? 'max-w-3xl' : 'max-w-lg'} ${className}`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className={`flex items-center justify-between px-5 py-4 border-b border-slate-800 sticky top-0 bg-slate-900 ${headerClassName}`}>
-          <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
+        <div className={`sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-900 px-5 py-3 ${headerClassName}`}>
+          <h2 id={titleId} className="break-all text-lg font-semibold tracking-tight text-slate-100">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-500 hover:text-slate-300 transition"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100"
             aria-label="Tancar"
           >
             <X className="w-5 h-5" />
@@ -53,9 +57,9 @@ interface DetailRowProps {
 
 export function DetailRow({ label, children }: DetailRowProps) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2 border-b border-slate-800/60 last:border-0">
-      <span className="text-xs text-slate-500 shrink-0 pt-0.5">{label}</span>
-      <span className="text-sm text-slate-200 text-right break-all">{children}</span>
+    <div className="grid min-w-0 grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-baseline gap-3 border-b border-slate-800 py-2.5 last:border-0">
+      <span className="text-xs leading-relaxed text-slate-400">{label}</span>
+      <span className="break-words text-sm text-slate-200">{children}</span>
     </div>
   );
 }
