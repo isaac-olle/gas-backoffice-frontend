@@ -234,7 +234,7 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
           <DetailRow label="Author role">{selectedClient.authorRole}</DetailRow>
           <DetailRow label="Public">{selectedClient.public ? 'Yes' : 'No'}</DetailRow>
           <DetailRow label="System">{selectedClient.isSystem ? 'Yes' : 'No'}</DetailRow>
-          <DetailRow label="Version">{selectedClient.version}</DetailRow>
+          <DetailRow label="OCC version">{selectedClient.version}</DetailRow>
           <DetailRow label="Allowed grant types">
             {selectedClient.allowedGrantTypes.join(', ') || '—'}
           </DetailRow>
@@ -281,7 +281,7 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
           <DetailRow label="Author">{authorNames[selectedResource.authorId] ?? selectedResource.authorId}</DetailRow>
           <DetailRow label="Author role">{selectedResource.authorRole}</DetailRow>
           <DetailRow label="System">{selectedResource.isSystem ? 'Yes' : 'No'}</DetailRow>
-          <DetailRow label="Version">{selectedResource.version}</DetailRow>
+          <DetailRow label="OCC version">{selectedResource.version}</DetailRow>
           <DetailRow label="Scopes">
             {selectedResource.scopes
               .map((scopeId) => scopeNames[scopeId] ?? scopeId)
