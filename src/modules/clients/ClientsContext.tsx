@@ -1,12 +1,13 @@
 import { createContext, useContext, useMemo, ReactNode } from 'react';
 import { IClientRepository } from './domain/IClientRepository';
 import { CreateClientInput } from './domain/IClientRepository';
+import { FetchPage } from '../../shared/domain/CursorPage';
 import { Client } from './domain/Client';
 import { listClients } from './application/ListClients';
 import { createClient } from './application/CreateClient';
 
 interface ClientsUseCases {
-  listClients: () => Promise<Client[]>;
+  listClients: FetchPage<Client>;
   createClient: (input: CreateClientInput) => Promise<void>;
 }
 
@@ -24,7 +25,7 @@ interface ClientsProviderProps {
 export function ClientsProvider({ clientRepository, children }: ClientsProviderProps) {
   const useCases = useMemo<ClientsUseCases>(
     () => ({
-      listClients: () => listClients(clientRepository),
+      listClients: (request) => listClients(clientRepository, request),
       createClient: (input) => createClient(clientRepository, input),
     }),
     [clientRepository],

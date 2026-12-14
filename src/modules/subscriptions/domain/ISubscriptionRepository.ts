@@ -1,3 +1,4 @@
+import { CursorRequest, ListResponse } from '../../../shared/domain/CursorPage';
 import { Subscription } from './Subscription';
 
 export interface CreateSubscriptionInput {
@@ -6,7 +7,7 @@ export interface CreateSubscriptionInput {
 }
 
 export interface ISubscriptionRepository {
-  listSubscriptions(): Promise<Subscription[]>;
+  listSubscriptions(request: CursorRequest): Promise<ListResponse<Subscription>>;
   createSubscription(input: CreateSubscriptionInput): Promise<void>;
   deleteSubscription(subscriptionId: string): Promise<void>;
 }

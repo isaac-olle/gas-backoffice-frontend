@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, ReactNode } from 'react';
 import { IManagedUserRepository } from './domain/IManagedUserRepository';
+import { FetchPage } from '../../shared/domain/CursorPage';
 import { ManagedUser } from './domain/ManagedUser';
 import { CreateManagedUserInput } from './domain/IManagedUserRepository';
 import { listManagedUsers } from './application/ListManagedUsers';
@@ -9,7 +10,7 @@ import { deleteManagedUser } from './application/DeleteManagedUser';
 import { addSubscriptionPermission } from './application/AddSubscriptionPermission';
 
 interface UsersUseCases {
-  listManagedUsers: () => Promise<ManagedUser[]>;
+  listManagedUsers: FetchPage<ManagedUser>;
   getManagedUser: (userId: string) => Promise<ManagedUser>;
   createManagedUser: (input: CreateManagedUserInput) => Promise<void>;
   deleteManagedUser: (userId: string) => Promise<void>;
@@ -30,7 +31,7 @@ interface UsersProviderProps {
 export function UsersProvider({ managedUserRepository, children }: UsersProviderProps) {
   const useCases = useMemo<UsersUseCases>(
     () => ({
-      listManagedUsers: () => listManagedUsers(managedUserRepository),
+      listManagedUsers: (request) => listManagedUsers(managedUserRepository, request),
       getManagedUser: (userId) => getManagedUser(managedUserRepository, userId),
       createManagedUser: (input) => createManagedUser(managedUserRepository, input),
       deleteManagedUser: (userId) => deleteManagedUser(managedUserRepository, userId),

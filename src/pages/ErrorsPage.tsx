@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Loader2, AlertCircle, AlertTriangle } from 'lucide-react';
 import { useGasErrors } from './hooks/useGasErrors';
+import { Pagination } from './components/layout/Pagination';
 import { GasError } from '../modules/errors/domain/GasError';
 import { Modal, DetailRow } from './components/modals/Modal';
 import { PageLayout } from './components/layout/PageLayout';
 
 export function ErrorsPage() {
-  const { errors, loading, error } = useGasErrors();
+  const { errors, loading, error, pagination } = useGasErrors();
   const [selectedError, setSelectedError] = useState<GasError | null>(null);
 
   return (
@@ -85,6 +86,7 @@ export function ErrorsPage() {
           )}
         </Modal>
       )}
+      <Pagination label="Errors" pagination={pagination} />
     </section>
     </PageLayout>
   );

@@ -1,13 +1,14 @@
 import { createContext, useContext, useMemo, ReactNode } from 'react';
 import { IProtectedResourceRepository } from './domain/IProtectedResourceRepository';
 import { CreateProtectedResourceInput, UpdateProtectedResourceUrlInput } from './domain/IProtectedResourceRepository';
+import { FetchPage } from '../../shared/domain/CursorPage';
 import { ProtectedResource } from './domain/ProtectedResource';
 import { listProtectedResources } from './application/ListProtectedResources';
 import { createProtectedResource } from './application/CreateProtectedResource';
 import { updateProtectedResourceUrl } from './application/UpdateProtectedResourceUrl';
 
 interface ProtectedResourcesUseCases {
-  listProtectedResources: () => Promise<ProtectedResource[]>;
+  listProtectedResources: FetchPage<ProtectedResource>;
   createProtectedResource: (input: CreateProtectedResourceInput) => Promise<void>;
   updateProtectedResourceUrl: (input: UpdateProtectedResourceUrlInput) => Promise<void>;
 }
@@ -31,7 +32,7 @@ export function ProtectedResourcesProvider({
 }: ProtectedResourcesProviderProps) {
   const useCases = useMemo<ProtectedResourcesUseCases>(
     () => ({
-      listProtectedResources: () => listProtectedResources(protectedResourceRepository),
+      listProtectedResources: (request) => listProtectedResources(protectedResourceRepository, request),
       createProtectedResource: (input) => createProtectedResource(protectedResourceRepository, input),
       updateProtectedResourceUrl: (input) => updateProtectedResourceUrl(protectedResourceRepository, input),
     }),

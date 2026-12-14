@@ -3,10 +3,11 @@ import { listSubscriptions } from './application/ListSubscriptions';
 import { createSubscription } from './application/CreateSubscription';
 import { deleteSubscription } from './application/DeleteSubscription';
 import { CreateSubscriptionInput, ISubscriptionRepository } from './domain/ISubscriptionRepository';
+import { FetchPage } from '../../shared/domain/CursorPage';
 import { Subscription } from './domain/Subscription';
 
 interface SubscriptionsUseCases {
-  listSubscriptions: () => Promise<Subscription[]>;
+  listSubscriptions: FetchPage<Subscription>;
   createSubscription: (input: CreateSubscriptionInput) => Promise<void>;
   deleteSubscription: (subscriptionId: string) => Promise<void>;
 }
@@ -24,7 +25,7 @@ export function SubscriptionsProvider({
 }: SubscriptionsProviderProps) {
   const useCases = useMemo<SubscriptionsUseCases>(
     () => ({
-      listSubscriptions: () => listSubscriptions(subscriptionRepository),
+      listSubscriptions: (request) => listSubscriptions(subscriptionRepository, request),
       createSubscription: (input) => createSubscription(subscriptionRepository, input),
       deleteSubscription: (subscriptionId) => deleteSubscription(subscriptionRepository, subscriptionId),
     }),

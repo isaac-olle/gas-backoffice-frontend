@@ -1,26 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useClientsContext } from '../../modules/clients/ClientsContext';
 import { Client } from '../../modules/clients/domain/Client';
+import { useCursorList } from './useCursorList';
 
-export function useClients() {
+export function useClients(subscriptionId: string) {
   const { useCases } = useClientsContext();
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setClients(await useCases.listClients());
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error carregant els clients');
-    } finally {
-      setLoading(false);
-    }
-  }, [useCases]);
-
-  useEffect(() => { void reload(); }, [reload]);
-
-  return { clients, loading, error, reload };
+  const belongsToSubscription = useCallback(
+    (item: Client) => item.subscriptionId === subscriptionId,
+    [subscriptionId],
+  );
+  const { items, ...list } = useCursorList(useCases.listClients, 'Error carregant els clients', belongsToSubscription);
+  return { clients: items, ...list };
 }

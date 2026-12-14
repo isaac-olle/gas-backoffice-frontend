@@ -1,6 +1,7 @@
+import { CursorRequest, ListResponse } from '../../../../shared/domain/CursorPage';
+import { getCollectionPage } from '../../../../shared/infrastructure/http/getCollectionPage';
 import { IGasErrorRepository } from '../../domain/IGasErrorRepository';
 import { GasError, GasErrorStackTrace } from '../../domain/GasError';
-import { httpClient } from '../../../../shared/infrastructure/http/httpClient';
 
 // DTO d'error tal com el retorna el backend (snake_case).
 interface GasErrorDto {
@@ -30,8 +31,7 @@ function toGasError(dto: GasErrorDto): GasError {
 }
 
 export class GasErrorRepository implements IGasErrorRepository {
-  async listErrors(): Promise<GasError[]> {
-    const dtos = await httpClient.get<GasErrorDto[]>('/v1/backoffice/errors');
-    return dtos.map(toGasError);
+  listErrors(request: CursorRequest): Promise<ListResponse<GasError>> {
+    return getCollectionPage('/v1/backoffice/errors', request, toGasError);
   }
 }

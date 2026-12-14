@@ -16,7 +16,7 @@ export function LoginPage() {
     <main className="grid min-h-screen place-items-center bg-slate-950 bg-[radial-gradient(ellipse_32rem_24rem_at_50%_20%,rgb(127_29_29_/_0.24),transparent)] px-4 py-10">
         <div className="data-panel w-full max-w-sm p-6 shadow-2xl shadow-black/35 sm:p-8">
           <div className="mb-8 flex flex-col items-center text-center">
-            <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-red-400">
+            <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 p-3">
               <GasStationIcon className="h-8 w-8" />
             </div>
             <h1 className="text-4xl font-semibold tracking-tight text-slate-100">

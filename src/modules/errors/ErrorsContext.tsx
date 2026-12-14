@@ -1,10 +1,11 @@
 import { createContext, useContext, useMemo, ReactNode } from 'react';
 import { IGasErrorRepository } from './domain/IGasErrorRepository';
+import { FetchPage } from '../../shared/domain/CursorPage';
 import { GasError } from './domain/GasError';
 import { listErrors } from './application/ListErrors';
 
 interface ErrorsUseCases {
-  listErrors: () => Promise<GasError[]>;
+  listErrors: FetchPage<GasError>;
 }
 
 interface ErrorsContextType {
@@ -21,7 +22,7 @@ interface ErrorsProviderProps {
 export function ErrorsProvider({ gasErrorRepository, children }: ErrorsProviderProps) {
   const useCases = useMemo<ErrorsUseCases>(
     () => ({
-      listErrors: () => listErrors(gasErrorRepository),
+      listErrors: (request) => listErrors(gasErrorRepository, request),
     }),
     [gasErrorRepository],
   );

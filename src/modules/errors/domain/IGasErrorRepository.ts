@@ -1,5 +1,6 @@
+import { CursorRequest, ListResponse } from '../../../shared/domain/CursorPage';
 import { GasError } from './GasError';
 
 export interface IGasErrorRepository {
-  listErrors(): Promise<GasError[]>;
+  listErrors(request: CursorRequest): Promise<ListResponse<GasError>>;
 }

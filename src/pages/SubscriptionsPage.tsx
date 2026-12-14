@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { AlertCircle, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Subscription } from '../modules/subscriptions/domain/Subscription';
-import { SubscriptionList } from './hooks/useSubscriptions';
+import { useSubscriptions } from './hooks/useSubscriptions';
 import { DetailRow, Modal } from './components/modals/Modal';
 import { useSubscriptionsContext } from '../modules/subscriptions/SubscriptionsContext';
 import { PageLayout } from './components/layout/PageLayout';
+import { Pagination } from './components/layout/Pagination';
 
-export function SubscriptionsPage({ subscriptionList }: { subscriptionList: SubscriptionList }) {
-  const { subscriptions, loading, error, reload } = subscriptionList;
+export function SubscriptionsPage({ reloadSubscriptionOptions }: { reloadSubscriptionOptions: () => Promise<void> }) {
+  const { subscriptions, loading, error, reload, pagination } = useSubscriptions();
   const { createSubscription, deleteSubscription } = useSubscriptionsContext();
   const [selectedSubscription, setSelectedSubscription] = useState<Subscription | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -22,7 +23,7 @@ export function SubscriptionsPage({ subscriptionList }: { subscriptionList: Subs
     setCreateError(null);
     try {
       await createSubscription({ id: crypto.randomUUID(), name: name.trim() });
-      await reload();
+      await Promise.all([reload(), reloadSubscriptionOptions()]);
       setName('');
       setShowCreate(false);
     } catch (err: unknown) {
@@ -36,7 +37,7 @@ export function SubscriptionsPage({ subscriptionList }: { subscriptionList: Subs
     setDeleteError(null);
     try {
       await deleteSubscription(subscriptionToDelete.id);
-      await reload();
+      await Promise.all([reload(), reloadSubscriptionOptions()]);
       setSubscriptionToDelete(null);
     } catch (err: unknown) {
       setDeleteError(err instanceof Error ? err.message : 'Error eliminant la subscripció');
@@ -70,6 +71,13 @@ export function SubscriptionsPage({ subscriptionList }: { subscriptionList: Subs
         <div role="status" className="flex items-center justify-center py-10">
           <Loader2 aria-hidden="true" className="h-5 w-5 text-slate-400 motion-safe:animate-spin" />
           <span className="sr-only">Loading subscriptions…</span>
+        </div>
+      )}
+
+      {!loading && error && (
+        <div role="alert" className="flex items-center gap-2 px-5 py-6 text-sm text-red-400">
+          <AlertCircle aria-hidden="true" className="h-4 w-4" />
+          {error}
         </div>
       )}
 
@@ -111,6 +119,8 @@ export function SubscriptionsPage({ subscriptionList }: { subscriptionList: Subs
         </table>
         </div>
       )}
+
+      <Pagination label="Subscriptions" pagination={pagination} />
 
       {selectedSubscription && (
         <Modal title={selectedSubscription.name} onClose={() => setSelectedSubscription(null)}>

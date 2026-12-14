@@ -1,3 +1,4 @@
+import { CursorRequest, ListResponse } from '../../../shared/domain/CursorPage';
 import { ManagedUser, ManagedUserRole } from './ManagedUser';
 
 export interface CreateManagedUserInput {
@@ -10,7 +11,7 @@ export interface CreateManagedUserInput {
 }
 
 export interface IManagedUserRepository {
-  listManagedUsers(): Promise<ManagedUser[]>;
+  listManagedUsers(request: CursorRequest): Promise<ListResponse<ManagedUser>>;
   getManagedUser(userId: string): Promise<ManagedUser>;
   createManagedUser(input: CreateManagedUserInput): Promise<void>;
   deleteManagedUser(userId: string): Promise<void>;

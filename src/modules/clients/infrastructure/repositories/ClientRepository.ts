@@ -1,3 +1,5 @@
+import { CursorRequest, ListResponse } from '../../../../shared/domain/CursorPage';
+import { getCollectionPage } from '../../../../shared/infrastructure/http/getCollectionPage';
 import { CreateClientInput, IClientRepository } from '../../domain/IClientRepository';
 import { Client } from '../../domain/Client';
 import { httpClient } from '../../../../shared/infrastructure/http/httpClient';
@@ -38,10 +40,8 @@ function toClient(dto: ClientDto): Client {
 }
 
 export class ClientRepository implements IClientRepository {
-  async listClients(): Promise<Client[]> {
-    const dtos = await httpClient.get<ClientDto[]>('/v1/backoffice/clients');
-    console.log('[ClientRepository] response:', dtos);
-    return dtos.map(toClient);
+  listClients(request: CursorRequest): Promise<ListResponse<Client>> {
+    return getCollectionPage('/v1/backoffice/clients', request, toClient);
   }
 
   async createClient(input: CreateClientInput): Promise<void> {

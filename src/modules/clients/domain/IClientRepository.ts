@@ -1,3 +1,4 @@
+import { CursorRequest, ListResponse } from '../../../shared/domain/CursorPage';
 import { Client } from './Client';
 
 export interface ClientAuthentication {
@@ -17,6 +18,6 @@ export interface CreateClientInput {
 }
 
 export interface IClientRepository {
-  listClients(): Promise<Client[]>;
+  listClients(request: CursorRequest): Promise<ListResponse<Client>>;
   createClient(input: CreateClientInput): Promise<void>;
 }

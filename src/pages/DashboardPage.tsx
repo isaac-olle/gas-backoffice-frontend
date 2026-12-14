@@ -12,21 +12,26 @@ import { Subscription } from '../modules/subscriptions/domain/Subscription';
 import { Modal, DetailRow } from './components/modals/Modal';
 import { ProtectedResourceUrlForm } from './components/forms/ProtectedResourceUrlForm';
 import { PageLayout } from './components/layout/PageLayout';
+import { Pagination } from './components/layout/Pagination';
+import { ListPagination } from './hooks/useCursorList';
+import { useCollection } from './hooks/useCollection';
 
 export function DashboardPage({ activeSubscription }: { activeSubscription: Subscription }) {
-  const { clients: allClients, loading: clientsLoading, error: clientsError, reload: clientReload } = useClients();
+  const subscriptionId = activeSubscription.id;
   const {
-    protectedResources: allProtectedResources,
+    clients,
+    loading: clientsLoading,
+    error: clientsError,
+    reload: clientReload,
+    pagination: clientsPagination,
+  } = useClients(subscriptionId);
+  const {
+    protectedResources,
     loading: resourcesLoading,
     error: resourcesError,
     reload: resourceReload,
-  } = useProtectedResources();
-  const subscriptionId = activeSubscription.id;
-  const clients = allClients.filter((client) => client.subscriptionId === subscriptionId);
-  const protectedResources = useMemo(
-    () => allProtectedResources.filter((resource) => resource.subscriptionId === subscriptionId),
-    [allProtectedResources, subscriptionId],
-  );
+    pagination: resourcesPagination,
+  } = useProtectedResources(subscriptionId);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientTab, setClientTab] = useState<'information' | 'scopes'>('information');
   const [selectedResource, setSelectedResource] = useState<ProtectedResource | null>(null);
@@ -49,6 +54,27 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
   const [key, setKey] = useState('');
   const [creating, setCreating] = useState(false);
   const [creationError, setCreationError] = useState<string | null>(null);
+
+  const choosingScopes = creationMode === 'client' && creationStep === 3;
+  const viewingScopes = clientTab === 'scopes' && selectedClient !== null && selectedClient.allowedScopes.length > 0;
+  const {
+    items: scopeResources,
+    loading: scopeResourcesLoading,
+    error: scopeResourcesError,
+    reload: reloadScopeResources,
+  } = useCollection(
+    resourceUseCases.listProtectedResources,
+    'Error carregant els recursos protegits',
+    choosingScopes || viewingScopes,
+  );
+  const subscriptionResources = useMemo(
+    () => scopeResources.filter((resource) => resource.subscriptionId === subscriptionId),
+    [scopeResources, subscriptionId],
+  );
+  const availableScopeIds = useMemo(
+    () => Array.from(new Set(subscriptionResources.flatMap((resource) => resource.scopes))),
+    [subscriptionResources],
+  );
 
   const openCreation = (mode: 'client' | 'resource') => {
     setCreationMode(mode);
@@ -123,10 +149,8 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
   };
 
   useEffect(() => {
-    resolveScopeNames(
-      protectedResources.flatMap((resource) => resource.scopes.map((scopeId) => ({ scopeId }))),
-    );
-  }, [protectedResources, resolveScopeNames]);
+    if (choosingScopes) resolveScopeNames(availableScopeIds.map((scopeId) => ({ scopeId })));
+  }, [choosingScopes, availableScopeIds, resolveScopeNames]);
 
   useEffect(() => {
     if (!selectedClient) return;
@@ -152,7 +176,8 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
         icon={Boxes}
         loading={clientsLoading}
         error={clientsError}
-        count={clients.length}
+        empty={clients.length === 0}
+        pagination={clientsPagination}
         action={
           <button type="button" aria-label="New client" onClick={() => openCreation('client')} className="button-primary">
             <Plus aria-hidden="true" className="h-4 w-4" />
@@ -183,7 +208,8 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
         icon={ShieldCheck}
         loading={resourcesLoading}
         error={resourcesError}
-        count={protectedResources.length}
+        empty={protectedResources.length === 0}
+        pagination={resourcesPagination}
         action={
           <button type="button" aria-label="New resource" onClick={() => openCreation('resource')} className="button-primary">
             <Plus aria-hidden="true" className="h-4 w-4" />
@@ -246,18 +272,18 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
             {selectedClient.allowedScopes.length === 0 ? (
               <p className="text-sm text-slate-500">No allowed scopes.</p>
             ) : <>
-              {resourcesLoading && <p className="text-sm text-slate-400">Loading protected resources…</p>}
-              {resourcesError && <p role="alert" className="text-sm text-red-400">{resourcesError}</p>}
+              {scopeResourcesLoading && <p role="status" className="text-sm text-slate-400">Loading protected resources…</p>}
+              {scopeResourcesError && <p role="alert" className="text-sm text-red-400">{scopeResourcesError}</p>}
               {[
-                ...protectedResources.map((resource) => ({
+                ...subscriptionResources.map((resource) => ({
                   id: resource.id,
                   name: resource.name,
                   scopes: resource.scopes.filter((scopeId) => selectedClient.allowedScopes.includes(scopeId)),
                 })),
-                ...(!resourcesLoading ? [{
+                ...(!scopeResourcesLoading ? [{
                   id: 'unresolved-scopes',
                   name: 'Other scopes',
-                  scopes: selectedClient.allowedScopes.filter((scopeId) => !protectedResources.some((resource) => resource.scopes.includes(scopeId))),
+                  scopes: selectedClient.allowedScopes.filter((scopeId) => !availableScopeIds.includes(scopeId)),
                 }] : []),
               ].filter((group) => group.scopes.length > 0).map((group) => (
                 <section key={group.id} className="rounded-lg border border-slate-800 p-4">
@@ -361,14 +387,22 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
                 </div>}
               </>
             )}
-            {creationMode === 'client' && creationStep === 3 && (
+            {choosingScopes && (
               <>
                 <p className="text-sm text-slate-400">Select the scopes this client is allowed to use.</p>
-                {Array.from(new Set(protectedResources.flatMap((resource) => resource.scopes))).length === 0 ? (
+                {scopeResourcesLoading && <p role="status" className="text-sm text-slate-400">Loading scopes…</p>}
+                {scopeResourcesError && (
+                  <div className="flex items-center gap-3">
+                    <p role="alert" className="text-sm text-red-400">{scopeResourcesError}</p>
+                    <button type="button" className="button-secondary" onClick={() => void reloadScopeResources()}>Retry</button>
+                  </div>
+                )}
+                {!scopeResourcesLoading && !scopeResourcesError && availableScopeIds.length === 0 && (
                   <p className="text-sm text-slate-500">No scopes available.</p>
-                ) : (
+                )}
+                {availableScopeIds.length > 0 && (
                   <div className="max-h-64 space-y-2 overflow-y-auto">
-                    {Array.from(new Set(protectedResources.flatMap((resource) => resource.scopes))).map((scopeId) => {
+                    {availableScopeIds.map((scopeId) => {
                       const selected = selectedAllowedScopeIds.has(scopeId);
                       return (
                         <button
@@ -395,7 +429,7 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
             {creationError && <p className="text-sm text-red-400">{creationError}</p>}
             <div className="flex gap-3">
               {creationMode === 'client' && creationStep > 1 && <button type="button" onClick={() => setCreationStep((step) => step - 1)} className="button-secondary w-full">Back</button>}
-              <button type="submit" disabled={creating || !creationName.trim() || (creationMode === 'client' && creationStep === 2 && (!useClientSecret && !useAssertionKey || (useClientSecret && (!secretId.trim() || !secret)) || (useAssertionKey && (!keyId.trim() || !key))))} className="button-primary w-full">
+              <button type="submit" disabled={creating || !creationName.trim() || (choosingScopes && scopeResourcesLoading) || (creationMode === 'client' && creationStep === 2 && (!useClientSecret && !useAssertionKey || (useClientSecret && (!secretId.trim() || !secret)) || (useAssertionKey && (!keyId.trim() || !key))))} className="button-primary w-full">
                 {creating ? 'Creating…' : creationMode === 'client' && creationStep < 3 ? 'Next' : creationMode === 'client' ? 'Create client' : 'Create resource'}
               </button>
             </div>
@@ -428,19 +462,19 @@ interface PanelProps {
   icon: typeof Boxes;
   loading: boolean;
   error: string | null;
-  count: number;
+  empty: boolean;
+  pagination: ListPagination;
   children: React.ReactNode;
   action?: React.ReactNode;
 }
 
-function Panel({ title, icon: Icon, loading, error, count, children, action }: PanelProps) {
+function Panel({ title, icon: Icon, loading, error, empty, pagination, children, action }: PanelProps) {
   return (
     <section className="data-panel min-w-0">
       <div className="flex min-h-[4.5rem] flex-wrap items-center gap-3 border-b border-slate-800 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2.5">
           <Icon aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400" />
           <h2 className="text-base font-semibold leading-tight text-slate-100">{title}</h2>
-          {!loading && !error && <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-xs tabular-nums text-slate-300">{count}</span>}
         </div>
         {action && <div className="ml-auto">{action}</div>}
       </div>
@@ -459,11 +493,12 @@ function Panel({ title, icon: Icon, loading, error, count, children, action }: P
         </div>
       )}
 
-      {!loading && !error && count === 0 && (
+      {!loading && !error && empty && (
         <p className="px-5 py-10 text-center text-sm text-slate-400">No {title.toLowerCase()} yet.</p>
       )}
 
-      {!loading && !error && count > 0 && children}
+      {!loading && !error && !empty && children}
+      <Pagination label={title} pagination={pagination} />
     </section>
   );
 }

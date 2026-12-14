@@ -1,3 +1,4 @@
+import { CursorRequest, ListResponse } from '../../../shared/domain/CursorPage';
 import { ProtectedResource } from './ProtectedResource';
 
 export interface CreateProtectedResourceInput {
@@ -13,7 +14,7 @@ export interface UpdateProtectedResourceUrlInput {
 }
 
 export interface IProtectedResourceRepository {
-  listProtectedResources(): Promise<ProtectedResource[]>;
+  listProtectedResources(request: CursorRequest): Promise<ListResponse<ProtectedResource>>;
   createProtectedResource(input: CreateProtectedResourceInput): Promise<void>;
   updateProtectedResourceUrl(input: UpdateProtectedResourceUrlInput): Promise<void>;
 }

@@ -1,5 +1,6 @@
+import { CursorRequest, ListResponse } from '../../../shared/domain/CursorPage';
 import { GasEvent } from './GasEvent';
 
 export interface IGasEventRepository {
-  listEvents(): Promise<GasEvent[]>;
+  listEvents(request: CursorRequest): Promise<ListResponse<GasEvent>>;
 }

@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Activity, AlertCircle, Loader2 } from 'lucide-react';
 import { GasEvent } from '../modules/events/domain/GasEvent';
 import { useGasEvents } from './hooks/useGasEvents';
+import { Pagination } from './components/layout/Pagination';
 import { DetailRow, Modal } from './components/modals/Modal';
 import { PageLayout } from './components/layout/PageLayout';
 
 export function EventsPage() {
-  const { events, loading, error } = useGasEvents();
+  const { events, loading, error, pagination } = useGasEvents();
   const [selectedEvent, setSelectedEvent] = useState<GasEvent | null>(null);
 
   return (
@@ -58,6 +59,7 @@ export function EventsPage() {
           </div>
         </Modal>
       )}
+      <Pagination label="Events" pagination={pagination} />
     </section>
     </PageLayout>
   );

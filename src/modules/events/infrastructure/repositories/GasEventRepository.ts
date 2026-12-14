@@ -1,6 +1,7 @@
+import { CursorRequest, ListResponse } from '../../../../shared/domain/CursorPage';
+import { getCollectionPage } from '../../../../shared/infrastructure/http/getCollectionPage';
 import { IGasEventRepository } from '../../domain/IGasEventRepository';
 import { GasEvent } from '../../domain/GasEvent';
-import { httpClient } from '../../../../shared/infrastructure/http/httpClient';
 
 interface GasEventDto {
   event_id: string;
@@ -14,9 +15,8 @@ interface GasEventDto {
 }
 
 export class GasEventRepository implements IGasEventRepository {
-  async listEvents(): Promise<GasEvent[]> {
-    const dtos = await httpClient.get<GasEventDto[]>('/v1/backoffice/events');
-    return dtos.map((dto) => ({
+  listEvents(request: CursorRequest): Promise<ListResponse<GasEvent>> {
+    return getCollectionPage('/v1/backoffice/events', request, (dto: GasEventDto) => ({
       id: dto.event_id,
       type: dto.event_type,
       aggregateId: dto.aggregate_id,

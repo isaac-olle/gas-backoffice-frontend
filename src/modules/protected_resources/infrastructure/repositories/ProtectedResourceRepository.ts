@@ -1,3 +1,5 @@
+import { CursorRequest, ListResponse } from '../../../../shared/domain/CursorPage';
+import { getCollectionPage } from '../../../../shared/infrastructure/http/getCollectionPage';
 import {
   CreateProtectedResourceInput,
   IProtectedResourceRepository,
@@ -36,11 +38,8 @@ function toProtectedResource(dto: ProtectedResourceDto): ProtectedResource {
 }
 
 export class ProtectedResourceRepository implements IProtectedResourceRepository {
-  async listProtectedResources(): Promise<ProtectedResource[]> {
-    const dtos = await httpClient.get<ProtectedResourceDto[]>(
-      '/v1/backoffice/protected-resources',
-    );
-    return dtos.map(toProtectedResource);
+  listProtectedResources(request: CursorRequest): Promise<ListResponse<ProtectedResource>> {
+    return getCollectionPage('/v1/backoffice/protected-resources', request, toProtectedResource);
   }
 
   async createProtectedResource(input: CreateProtectedResourceInput): Promise<void> {

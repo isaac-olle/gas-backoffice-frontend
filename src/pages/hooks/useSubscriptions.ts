@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
 import { useSubscriptionsContext } from '../../modules/subscriptions/SubscriptionsContext';
 import { Subscription } from '../../modules/subscriptions/domain/Subscription';
+import { useCollection } from './useCollection';
+import { useCursorList } from './useCursorList';
 
 export interface SubscriptionList {
   subscriptions: Subscription[];
@@ -9,27 +10,16 @@ export interface SubscriptionList {
   reload: () => Promise<void>;
 }
 
-export function useSubscriptions(): SubscriptionList {
+const fallbackError = 'Error carregant les subscripcions';
+
+export function useSubscriptionOptions(): SubscriptionList {
   const { listSubscriptions } = useSubscriptionsContext();
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { items, ...list } = useCollection(listSubscriptions, fallbackError);
+  return { subscriptions: items, ...list };
+}
 
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setSubscriptions(await listSubscriptions());
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error carregant les subscripcions');
-    } finally {
-      setLoading(false);
-    }
-  }, [listSubscriptions]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  return { subscriptions, loading, error, reload };
+export function useSubscriptions() {
+  const { listSubscriptions } = useSubscriptionsContext();
+  const { items, ...list } = useCursorList(listSubscriptions, fallbackError);
+  return { subscriptions: items, ...list };
 }

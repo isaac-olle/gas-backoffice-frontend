@@ -29,7 +29,7 @@ export function Sidebar({ sections, activeSection, onNavigate }: SidebarProps) {
   return (
     <aside className="flex shrink-0 flex-col border-b border-slate-800 bg-slate-900 lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:border-b-0 lg:border-r">
       <div className="flex h-14 shrink-0 items-center gap-3 px-4 lg:h-16 lg:px-5">
-        <div className="rounded-lg bg-red-500/10 p-2 text-red-400">
+        <div className="rounded-lg bg-red-500/10 p-2">
           <GasStationIcon className="h-5 w-5" />
         </div>
         <span className="text-lg font-semibold tracking-tight text-slate-100">

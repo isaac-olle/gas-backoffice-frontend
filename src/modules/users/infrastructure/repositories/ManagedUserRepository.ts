@@ -1,3 +1,5 @@
+import { CursorRequest, ListResponse } from '../../../../shared/domain/CursorPage';
+import { getCollectionPage } from '../../../../shared/infrastructure/http/getCollectionPage';
 import {
   CreateManagedUserInput,
   IManagedUserRepository,
@@ -34,9 +36,8 @@ function toManagedUser(dto: ManagedUserDto): ManagedUser {
 }
 
 export class ManagedUserRepository implements IManagedUserRepository {
-  async listManagedUsers(): Promise<ManagedUser[]> {
-    const dtos = await httpClient.get<ManagedUserDto[]>('/v1/backoffice/users');
-    return dtos.map(toManagedUser);
+  listManagedUsers(request: CursorRequest): Promise<ListResponse<ManagedUser>> {
+    return getCollectionPage('/v1/backoffice/users', request, toManagedUser);
   }
 
   async getManagedUser(userId: string): Promise<ManagedUser> {

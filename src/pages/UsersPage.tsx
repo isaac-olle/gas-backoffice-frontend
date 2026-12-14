@@ -1,6 +1,7 @@
 import { FormEvent, useId, useState } from 'react';
 import { Loader2, AlertCircle, KeyRound, Plus, Trash2 } from 'lucide-react';
 import { useManagedUsers } from './hooks/useManagedUsers';
+import { Pagination } from './components/layout/Pagination';
 import { SubscriptionList } from './hooks/useSubscriptions';
 import { ManagedUser } from '../modules/users/domain/ManagedUser';
 import { isValidEmail } from '../modules/users/domain/Email';
@@ -10,7 +11,7 @@ import { Dropdown } from './components/forms/Dropdown';
 import { PageLayout } from './components/layout/PageLayout';
 
 export function UsersPage({ subscriptionList }: { subscriptionList: SubscriptionList }) {
-  const { managedUsers, loading, error, reload } = useManagedUsers();
+  const { managedUsers, loading, error, reload, pagination } = useManagedUsers();
   const { subscriptions, loading: subscriptionsLoading, error: subscriptionsError } = subscriptionList;
   const { useCases } = useUsersContext();
   const roleLabelId = useId();
@@ -398,6 +399,7 @@ export function UsersPage({ subscriptionList }: { subscriptionList: Subscription
           </div>
         </Modal>
       )}
+      <Pagination label="Users" pagination={pagination} />
     </section>
     </PageLayout>
   );

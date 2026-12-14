@@ -1,3 +1,5 @@
+import { CursorRequest, ListResponse } from '../../../../shared/domain/CursorPage';
+import { getCollectionPage } from '../../../../shared/infrastructure/http/getCollectionPage';
 import { CreateSubscriptionInput, ISubscriptionRepository } from '../../domain/ISubscriptionRepository';
 import { Subscription } from '../../domain/Subscription';
 import { httpClient } from '../../../../shared/infrastructure/http/httpClient';
@@ -17,9 +19,8 @@ function toSubscription(dto: SubscriptionDto): Subscription {
 }
 
 export class SubscriptionRepository implements ISubscriptionRepository {
-  async listSubscriptions(): Promise<Subscription[]> {
-    const dtos = await httpClient.get<SubscriptionDto[]>('/v1/backoffice/subscriptions');
-    return dtos.map(toSubscription);
+  listSubscriptions(request: CursorRequest): Promise<ListResponse<Subscription>> {
+    return getCollectionPage('/v1/backoffice/subscriptions', request, toSubscription);
   }
 
   async createSubscription(input: CreateSubscriptionInput): Promise<void> {

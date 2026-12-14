@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useAuth } from '../../../modules/auth/AuthContext';
 import { isAdminRole } from '../../../modules/auth/domain/User';
 import { useUserProfile } from '../../hooks/useUserProfile';
-import { useSubscriptions } from '../../hooks/useSubscriptions';
+import { useSubscriptionOptions } from '../../hooks/useSubscriptions';
 import { Dropdown } from '../forms/Dropdown';
 import { Sidebar, SectionId } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -17,7 +17,7 @@ const systemSections: SectionId[] = ['subscriptions', 'users', 'errors', 'events
 export function MainLayout() {
   const { role, useCases } = useAuth();
   const { profile } = useUserProfile();
-  const subscriptionList = useSubscriptions();
+  const subscriptionList = useSubscriptionOptions();
   const { subscriptions, loading, error, reload } = subscriptionList;
   const subscriptionLabelId = useId();
   const [activeSection, setActiveSection] = useState<SectionId>('dashboard');
@@ -80,7 +80,7 @@ export function MainLayout() {
           {section === 'dashboard' && activeSubscription && (
             <DashboardPage activeSubscription={activeSubscription} />
           )}
-          {section === 'subscriptions' && <SubscriptionsPage subscriptionList={subscriptionList} />}
+          {section === 'subscriptions' && <SubscriptionsPage reloadSubscriptionOptions={reload} />}
           {section === 'users' && <UsersPage subscriptionList={subscriptionList} />}
           {section === 'errors' && <ErrorsPage />}
           {section === 'events' && <EventsPage />}
