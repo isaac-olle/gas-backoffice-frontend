@@ -13,10 +13,10 @@ interface PageDto<T> {
 
 export async function getCollectionPage<Dto, Item>(
   path: string,
-  { cursor, signal }: CursorRequest,
+  { cursor, limit = pageSize, signal }: CursorRequest,
   toItem: (dto: Dto) => Item,
 ): Promise<ListResponse<Item>> {
-  const query = new URLSearchParams({ limit: String(pageSize) });
+  const query = new URLSearchParams({ limit: String(limit) });
   if (cursor !== null) query.set('cursor', cursor);
 
   const response = await httpClient.get<PageDto<Dto> | Dto[]>(`${path}?${query}`, signal);

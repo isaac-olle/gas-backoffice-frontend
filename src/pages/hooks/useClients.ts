@@ -9,6 +9,6 @@ export function useClients(subscriptionId: string) {
     (item: Client) => item.subscriptionId === subscriptionId,
     [subscriptionId],
   );
-  const { items, ...list } = useCursorList(useCases.listClients, 'Error carregant els clients', belongsToSubscription);
+  const { items, ...list } = useCursorList(useCases.listClients, 'Error carregant els clients', { filter: belongsToSubscription });
   return { clients: items, ...list };
 }

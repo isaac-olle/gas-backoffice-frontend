@@ -9,6 +9,6 @@ export function useProtectedResources(subscriptionId: string) {
     (item: ProtectedResource) => item.subscriptionId === subscriptionId,
     [subscriptionId],
   );
-  const { items, ...list } = useCursorList(useCases.listProtectedResources, 'Error carregant els protected resources', belongsToSubscription);
+  const { items, ...list } = useCursorList(useCases.listProtectedResources, 'Error carregant els protected resources', { filter: belongsToSubscription });
   return { protectedResources: items, ...list };
 }

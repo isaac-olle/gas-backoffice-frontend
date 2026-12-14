@@ -8,7 +8,16 @@ interface LoadedPage<T> {
   page: CursorPage<T>;
 }
 
-export function useCursorList<T>(fetchPage: FetchPage<T>, fallbackError: string, filter?: (item: T) => boolean) {
+interface ListOptions<T> {
+  filter?: (item: T) => boolean;
+  limit?: number;
+}
+
+export function useCursorList<T>(
+  fetchPage: FetchPage<T>,
+  fallbackError: string,
+  { filter, limit = pageSize }: ListOptions<T> = {},
+) {
   const [loaded, setLoaded] = useState<LoadedPage<T> | null>(null);
   const [pending, setPending] = useState(true);
   const [failure, setFailure] = useState<{ message: string; history: CursorHistory } | null>(null);
@@ -30,14 +39,14 @@ export function useCursorList<T>(fetchPage: FetchPage<T>, fallbackError: string,
       let page: CursorPage<T>;
 
       while (true) {
-        const response = legacyItems.current ?? await fetchPage({ cursor, signal });
+        const response = legacyItems.current ?? await fetchPage({ cursor, limit, signal });
         if (signal.aborted) return;
 
         if (Array.isArray(response)) {
           legacyItems.current = response;
           const items = filter ? response.filter(filter) : response;
-          const start = (history.length - 1) * pageSize;
-          const end = start + pageSize;
+          const start = (history.length - 1) * limit;
+          const end = start + limit;
           // Legacy arrays are sliced locally. This position is never sent to the API.
           page = { items: items.slice(start, end), nextCursor: end < items.length ? String(end) : null, total: items.length };
           break;
@@ -69,7 +78,7 @@ export function useCursorList<T>(fetchPage: FetchPage<T>, fallbackError: string,
     } finally {
       if (!signal.aborted) setPending(false);
     }
-  }, [fetchPage, fallbackError, filter]);
+  }, [fetchPage, fallbackError, filter, limit]);
 
   const reload = useCallback(() => load([null]), [load]);
   useEffect(() => {

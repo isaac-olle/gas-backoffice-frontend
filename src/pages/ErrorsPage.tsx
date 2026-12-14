@@ -7,11 +7,14 @@ import { Modal, DetailRow } from './components/modals/Modal';
 import { PageLayout } from './components/layout/PageLayout';
 
 export function ErrorsPage() {
-  const { errors, loading, error, pagination } = useGasErrors();
+  const [pageSize, setPageSize] = useState(10);
+  const { errors, loading, error, pagination } = useGasErrors(pageSize);
   const [selectedError, setSelectedError] = useState<GasError | null>(null);
 
   return (
-    <PageLayout title="Errors">
+    <PageLayout title="Errors" action={
+      <Pagination label="Errors" pagination={pagination} className="max-w-full" pageSize={{ value: pageSize, onChange: setPageSize }} />
+    }>
     <section className="data-panel">
       {loading && (
         <div role="status" className="flex items-center justify-center py-10">
@@ -86,7 +89,6 @@ export function ErrorsPage() {
           )}
         </Modal>
       )}
-      <Pagination label="Errors" pagination={pagination} />
     </section>
     </PageLayout>
   );

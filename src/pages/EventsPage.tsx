@@ -7,11 +7,14 @@ import { DetailRow, Modal } from './components/modals/Modal';
 import { PageLayout } from './components/layout/PageLayout';
 
 export function EventsPage() {
-  const { events, loading, error, pagination } = useGasEvents();
+  const [pageSize, setPageSize] = useState(10);
+  const { events, loading, error, pagination } = useGasEvents(pageSize);
   const [selectedEvent, setSelectedEvent] = useState<GasEvent | null>(null);
 
   return (
-    <PageLayout title="Events">
+    <PageLayout title="Events" action={
+      <Pagination label="Events" pagination={pagination} className="max-w-full" pageSize={{ value: pageSize, onChange: setPageSize }} />
+    }>
     <section className="data-panel">
       {loading && (
         <div role="status" className="flex items-center justify-center py-10">
@@ -59,7 +62,6 @@ export function EventsPage() {
           </div>
         </Modal>
       )}
-      <Pagination label="Events" pagination={pagination} />
     </section>
     </PageLayout>
   );

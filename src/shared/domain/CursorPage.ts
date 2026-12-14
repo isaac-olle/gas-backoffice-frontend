@@ -2,6 +2,7 @@ export const pageSize = 50;
 
 export interface CursorRequest {
   cursor: string | null;
+  limit?: number;
   signal?: AbortSignal;
 }
 
