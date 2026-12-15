@@ -31,5 +31,10 @@ export function useScopeNames() {
     [useCases],
   );
 
-  return { names, resolve };
+  const remember = useCallback((scopeId: string, name: string) => {
+    requested.current.add(scopeId);
+    setNames((prev) => ({ ...prev, [scopeId]: name }));
+  }, []);
+
+  return { names, resolve, remember };
 }

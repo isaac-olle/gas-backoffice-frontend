@@ -1,4 +1,4 @@
-import { IScopeRepository } from '../../domain/IScopeRepository';
+import { CreateScopeInput, IScopeRepository } from '../../domain/IScopeRepository';
 import { Scope } from '../../domain/Scope';
 import { httpClient } from '../../../../shared/infrastructure/http/httpClient';
 
@@ -33,5 +33,12 @@ export class ScopeRepository implements IScopeRepository {
   async getScope(scopeId: string): Promise<Scope> {
     const dto = await httpClient.get<ScopeDto>(`/v1/backoffice/scopes/${scopeId}`);
     return toScope(dto);
+  }
+
+  async createScope({ id, subscriptionId, protectedResourceId, name }: CreateScopeInput): Promise<void> {
+    await httpClient.put<void>(
+      `/v1/backoffice/subscriptions/${encodeURIComponent(subscriptionId)}/protected-resources/${encodeURIComponent(protectedResourceId)}/scopes/${encodeURIComponent(id)}`,
+      { name },
+    );
   }
 }

@@ -1,10 +1,12 @@
 import { createContext, useContext, useMemo, ReactNode } from 'react';
-import { IScopeRepository } from './domain/IScopeRepository';
+import { CreateScopeInput, IScopeRepository } from './domain/IScopeRepository';
 import { Scope } from './domain/Scope';
 import { getScope, GetScopeInput } from './application/GetScope';
+import { createScope } from './application/CreateScope';
 
 interface ScopesUseCases {
   getScope: (input: GetScopeInput) => Promise<Scope>;
+  createScope: (input: CreateScopeInput) => Promise<void>;
 }
 
 interface ScopesContextType {
@@ -22,6 +24,7 @@ export function ScopesProvider({ scopeRepository, children }: ScopesProviderProp
   const useCases = useMemo<ScopesUseCases>(
     () => ({
       getScope: (input) => getScope(scopeRepository, input),
+      createScope: (input) => createScope(scopeRepository, input),
     }),
     [scopeRepository],
   );

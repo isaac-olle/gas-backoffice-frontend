@@ -6,11 +6,13 @@ import { useScopeNames } from './hooks/useScopeNames';
 import { useAuthorNames } from './hooks/useAuthorNames';
 import { useClientsContext } from '../modules/clients/ClientsContext';
 import { useProtectedResourcesContext } from '../modules/protected_resources/ProtectedResourcesContext';
+import { useScopesContext } from '../modules/scopes/ScopesContext';
 import { Client } from '../modules/clients/domain/Client';
 import { ProtectedResource } from '../modules/protected_resources/domain/ProtectedResource';
 import { Subscription } from '../modules/subscriptions/domain/Subscription';
 import { Modal, DetailRow } from './components/modals/Modal';
 import { ProtectedResourceUrlForm } from './components/forms/ProtectedResourceUrlForm';
+import { ProtectedResourceScopes } from './components/forms/ProtectedResourceScopes';
 import { PageLayout } from './components/layout/PageLayout';
 import { Pagination } from './components/layout/Pagination';
 import { ListPagination } from './hooks/useCursorList';
@@ -35,10 +37,13 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientTab, setClientTab] = useState<'information' | 'scopes'>('information');
   const [selectedResource, setSelectedResource] = useState<ProtectedResource | null>(null);
-  const { names: scopeNames, resolve: resolveScopeNames } = useScopeNames();
+  // The backend projects scope IDs onto protected resources after creation.
+  const [createdScopeIds, setCreatedScopeIds] = useState<Record<string, string[]>>({});
+  const { names: scopeNames, resolve: resolveScopeNames, remember: rememberScopeName } = useScopeNames();
   const { names: authorNames, resolve: resolveAuthorNames } = useAuthorNames();
   const { useCases: clientUseCases } = useClientsContext();
   const { useCases: resourceUseCases } = useProtectedResourcesContext();
+  const { useCases: scopeUseCases } = useScopesContext();
   const [creationMode, setCreationMode] = useState<'client' | 'resource' | null>(null);
   const [creationStep, setCreationStep] = useState(1);
   const [selectedAllowedScopeIds, setSelectedAllowedScopeIds] = useState<Set<string>>(new Set());
@@ -68,12 +73,19 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
     choosingScopes || viewingScopes,
   );
   const subscriptionResources = useMemo(
-    () => scopeResources.filter((resource) => resource.subscriptionId === subscriptionId),
-    [scopeResources, subscriptionId],
+    () => scopeResources.filter((resource) => resource.subscriptionId === subscriptionId).map((resource) => ({
+      ...resource,
+      scopes: mergeScopeIds(resource.scopes, createdScopeIds[resource.id]),
+    })),
+    [scopeResources, subscriptionId, createdScopeIds],
   );
   const availableScopeIds = useMemo(
     () => Array.from(new Set(subscriptionResources.flatMap((resource) => resource.scopes))),
     [subscriptionResources],
+  );
+  const selectedResourceScopeIds = useMemo(
+    () => selectedResource ? mergeScopeIds(selectedResource.scopes, createdScopeIds[selectedResource.id]) : [],
+    [selectedResource, createdScopeIds],
   );
 
   const openCreation = (mode: 'client' | 'resource') => {
@@ -164,9 +176,9 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
     if (!selectedResource) return;
     resolveAuthorNames([selectedResource.authorId]);
     resolveScopeNames(
-      selectedResource.scopes.map((scopeId) => ({ scopeId })),
+      selectedResourceScopeIds.map((scopeId) => ({ scopeId })),
     );
-  }, [selectedResource, resolveAuthorNames, resolveScopeNames]);
+  }, [selectedResource, selectedResourceScopeIds, resolveAuthorNames, resolveScopeNames]);
 
   return (
     <PageLayout title="Clients & Protected Resources">
@@ -308,17 +320,26 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
           <DetailRow label="Author role">{selectedResource.authorRole}</DetailRow>
           <DetailRow label="System">{selectedResource.isSystem ? 'Yes' : 'No'}</DetailRow>
           <DetailRow label="OCC version">{selectedResource.version}</DetailRow>
-          <DetailRow label="Scopes">
-            {selectedResource.scopes
-              .map((scopeId) => scopeNames[scopeId] ?? scopeId)
-              .join(', ') || '—'}
-          </DetailRow>
           <ProtectedResourceUrlForm key={selectedResource.id} initialUrl={selectedResource.url}
             onSave={async (url) => {
               await resourceUseCases.updateProtectedResourceUrl({ id: selectedResource.id, url });
               setSelectedResource((current) => current?.id === selectedResource.id ? { ...current, url: url || null } : current);
               await resourceReload();
             }} />
+          <ProtectedResourceScopes
+            key={`scopes-${selectedResource.id}`}
+            scopeIds={selectedResourceScopeIds}
+            scopeNames={scopeNames}
+            onCreate={async (id, name) => {
+              const { id: protectedResourceId, subscriptionId } = selectedResource;
+              await scopeUseCases.createScope({ id, subscriptionId, protectedResourceId, name });
+              rememberScopeName(id, name);
+              setCreatedScopeIds((current) => ({
+                ...current,
+                [protectedResourceId]: mergeScopeIds(current[protectedResourceId] ?? [], [id]),
+              }));
+            }}
+          />
         </Modal>
       )}
 
@@ -439,6 +460,10 @@ export function DashboardPage({ activeSubscription }: { activeSubscription: Subs
     </div>
     </PageLayout>
   );
+}
+
+function mergeScopeIds(existing: string[], created: string[] = []) {
+  return Array.from(new Set([...existing, ...created]));
 }
 
 function StatusBadge({ status }: { status: 'active' | 'inactive' }) {
